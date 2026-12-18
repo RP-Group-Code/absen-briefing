@@ -33,7 +33,7 @@ class UndianPesertaTest extends TestCase
         $this->actingAs(new User(['name' => 'Admin']));
         $url = route('bcf.undian.index');
         $this->get($url.'?peserta_search=Pusat')
-            ->assertOk()->assertSeeInOrder(['id="peserta"', 'id="hadiah"'], false)
+            ->assertOk()->assertSeeInOrder(['id="pemenang"', 'id="hadiah"', 'id="peserta"'], false)
             ->assertSee('peserta_search=Pusat&amp;peserta_page=2#peserta', false)
             ->assertViewHas('peserta', fn ($page) => $page->count() === 10 && $page->total() === 11);
         $this->get($url.'?peserta_search=Pusat&peserta_page=2')
@@ -72,5 +72,73 @@ class UndianPesertaTest extends TestCase
         $this->assertDatabaseCount('peserta_undi', 12);
         $this->assertDatabaseCount('pemenang', 1);
         $this->assertDatabaseCount('manual_undian', 1);
+    }
+
+    private function recordWinners(int $count): HadiahUndi
+    {
+        $gift = HadiahUndi::create([
+            'nama_hadiah' => 'Kipas', 'kategori' => 'Doorprize',
+            'stock_total' => $count, 'stock_sisa' => 0, 'status' => false,
+        ]);
+        foreach (range(1, $count) as $id) {
+            PesertaUndi::findOrFail($id)->update(['status' => 'Menang']);
+            Pemenang::create(['peserta_undi_id' => $id, 'hadiah_undi_id' => $gift->id, 'undian_ke' => $id, 'won_at' => now()]);
+        }
+
+        return $gift;
+    }
+
+    public function test_winner_table_filters_and_paginates_before_the_other_sections(): void
+    {
+        $this->recordWinners(12);
+        $this->actingAs(new User(['name' => 'Admin']));
+        $url = route('bcf.undian.index');
+        $this->get($url.'?pemenang_search=Doorprize')
+            ->assertOk()->assertSeeInOrder(['Daftar Pemenang', 'Batalkan kemenangan', 'Daftar Peserta'])
+            ->assertViewHas('pemenang', fn ($page) => $page->count() === 10 && $page->total() === 12);
+        $this->get($url.'?pemenang_search=Kipas&pemenang_page=2')
+            ->assertViewHas('pemenang', fn ($page) => $page->count() === 2);
+        foreach (['Peserta 12', '00012', 'Cabang', '#12'] as $term) {
+            $this->get(route('bcf.undian.index', ['pemenang_search' => $term]))
+                ->assertViewHas('pemenang', fn ($page) => $page->total() === 1 && $page->first()->peserta_undi_id === 12);
+        }
+        $this->get($url.'?pemenang_per_page=25')->assertViewHas('pemenang', fn ($page) => $page->count() === 12);
+        $this->get($url.'?pemenang_page=3')->assertRedirect($url.'?pemenang_page=2#pemenang');
+    }
+
+    public function test_only_confirmed_winner_is_removed_with_current_account_password(): void
+    {
+        $gift = $this->recordWinners(2);
+        $url = route('bcf.undian.reject');
+        $payload = ['ids' => [1], 'password' => 'valid-password', 'confirmed' => true];
+        $this->postJson($url, $payload)->assertUnauthorized();
+        $this->actingAs(new User(['name' => 'Admin', 'password' => 'valid-password']));
+        $this->postJson($url, ['ids' => [1]])->assertJsonValidationErrors(['password', 'confirmed']);
+        $this->postJson($url, ['password' => 'wrong'] + $payload)->assertJsonValidationErrors('password');
+        $this->postJson($url, ['confirmed' => false] + $payload)->assertJsonValidationErrors('confirmed');
+        $this->postJson($url, ['ids' => [1, 99]] + $payload)->assertJsonValidationErrors('ids');
+        $this->assertDatabaseCount('pemenang', 2);
+        $this->assertSame(0, $gift->refresh()->stock_sisa);
+        $this->assertDatabaseHas('peserta_undi', ['id' => 1, 'status' => 'Menang']);
+
+        $this->postJson($url, $payload)->assertOk()->assertJson(['success' => true]);
+        $this->postJson($url, $payload)->assertJsonValidationErrors('ids');
+        $this->assertDatabaseCount('pemenang', 1);
+        $this->assertDatabaseHas('pemenang', ['peserta_undi_id' => 2]);
+        $this->assertDatabaseHas('peserta_undi', ['id' => 1, 'status' => 'Belum Menang']);
+        $this->assertDatabaseHas('peserta_undi', ['id' => 2, 'status' => 'Menang']);
+        $this->assertTrue($gift->refresh()->status);
+        $this->assertSame(1, $gift->stock_sisa);
+    }
+
+    public function test_live_batch_cancellation_returns_each_unit_of_the_same_prize(): void
+    {
+        $gift = $this->recordWinners(3);
+        $this->actingAs(new User(['name' => 'Admin', 'password' => 'valid-password']));
+        $this->postJson(route('bcf.undian.reject'), [
+            'ids' => [1, 2, 3], 'password' => 'valid-password', 'confirmed' => true,
+        ])->assertOk();
+        $this->assertSame(3, $gift->refresh()->stock_sisa);
+        $this->assertDatabaseCount('pemenang', 0);
     }
 }
