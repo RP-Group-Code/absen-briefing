@@ -128,6 +128,11 @@ class BcfUndianController extends Controller
         return redirect()->route('bcf.undian.index', ['tab' => 'peserta']);
     }
 
+    public function downloadTemplate(string $jenis)
+    {
+        return response()->download(resource_path("templates/template-{$jenis}.xlsx"));
+    }
+
     public function importPeserta(Request $request)
     {
         $request->validate([

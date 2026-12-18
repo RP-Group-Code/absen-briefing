@@ -75,12 +75,7 @@
 
                             <form class="full" method="POST" action="{{ route('bcf.undian.hadiah.import') }}" enctype="multipart/form-data">
                                 @csrf
-                                <label class="undi-label">Import Hadiah dari Excel</label>
-                                <input class="undi-input" type="file" name="file" accept=".xlsx,.xls,.csv" required>
-                                <p class="undi-help">Header yang didukung: <code>no_urut/no urut</code>, <code>nama_hadiah/hadiah</code>, <code>kategori</code>, <code>qty/jumlah</code>, <code>deskripsi</code>, <code>harga</code>.</p>
-                                <div class="undi-actions">
-                                    <button class="undi-btn undi-btn-light" type="submit"><i class="fa-solid fa-file-arrow-up"></i> Import Hadiah</button>
-                                </div>
+                                @include('bcf.import-fields', ['jenis' => 'hadiah'])
                             </form>
                         </div>
 
@@ -150,12 +145,7 @@
 
                         <form method="POST" action="{{ route('bcf.undian.peserta.import') }}" enctype="multipart/form-data" style="margin-top:18px;">
                             @csrf
-                            <label class="undi-label">Import Peserta dari Excel</label>
-                            <input class="undi-input" type="file" name="file" accept=".xlsx,.xls,.csv" required>
-                            <p class="undi-help">Header yang didukung: <code>nama</code>, <code>pn</code>, <code>unit_kerja/uker</code>, <code>jabatan</code>, <code>status</code>.</p>
-                            <div class="undi-actions">
-                                <button class="undi-btn undi-btn-light" type="submit"><i class="fa-solid fa-file-arrow-up"></i> Import Peserta</button>
-                            </div>
+                            @include('bcf.import-fields', ['jenis' => 'peserta'])
                         </form>
 
                         <div class="undi-table-wrap" style="margin-top:18px;">
