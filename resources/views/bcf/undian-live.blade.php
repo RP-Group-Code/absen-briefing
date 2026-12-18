@@ -128,8 +128,7 @@
             justify-content: center;
             align-items: center;
             flex-direction: column;
-            gap: 8px;
-            margin-top: 8px;
+            gap: 4px;
             text-align: center;
         }
         .live-headline h1 {
@@ -140,11 +139,9 @@
         }
         .live-brand-logo {
             display: block;
-            width: clamp(64px, 6vw, 84px);
+            width: clamp(112px, 12vw, 176px);
             height: auto;
             object-fit: contain;
-            background: white;
-            border-radius: 12px;
         }
 
         .live-winner-box {
@@ -346,7 +343,8 @@
         }
 
         .live-modal-card .live-brand-logo {
-            margin: 0 auto 12px;
+            width: clamp(96px, 15vh, 144px);
+            margin: 0 auto 8px;
         }
 
         .live-modal-card.is-batch .live-modal-name {
