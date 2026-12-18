@@ -38,6 +38,55 @@ class UndianCategoryModeTest extends TestCase
         ])->assertSessionHasNoErrors()->assertSessionHas('modes_saved')->assertRedirect(route('bcf.registrasi.admin'));
     }
 
+    public function test_settings_menu_is_visible_before_selecting_a_prize_and_saves_the_mode(): void
+    {
+        $url = route('bcf.undian.settings');
+        $this->get($url)->assertRedirect(route('login'));
+        $this->actingAs(new User(['name' => 'Admin']));
+
+        foreach (['bcf.undian.index', 'bcf.registrasi.admin', 'bcf.undian.live'] as $page) {
+            $this->get(route($page))->assertOk()
+                ->assertSee('href="'.$url.'"', false)
+                ->assertSeeText('Pengaturan Undian');
+        }
+
+        $this->get($url)->assertOk()->assertSeeText('Suvenir')->assertSeeText('Simpan pengaturan undian');
+        $this->put(route('bcf.undian.categories.update'), [
+            'source' => 'settings',
+            'categories' => [['kategori' => 'suvenir', 'mode' => 'category']],
+        ])->assertRedirect($url)->assertSessionHas('modes_saved');
+        $this->get(route('bcf.undian.live'))->assertOk()->assertSeeText('Suvenir (semua hadiah)');
+    }
+
+    public function test_doorprize_can_draw_all_stock_by_category_without_selecting_an_item(): void
+    {
+        $this->actingAs(new User(['name' => 'Admin']));
+        HadiahUndi::whereIn('id', [1, 2])->update(['kategori' => 'Doorprize']);
+        $this->get(route('bcf.undian.live'))->assertOk()
+            ->assertSee('value="Doorprize" data-mode="category" data-stock="3"', false);
+
+        $this->post(route('bcf.undian.draw'), [
+            'hadiah_kategori' => 'Doorprize', 'draw_mode' => 'category',
+        ])->assertSessionHasNoErrors()->assertSessionHas('undian_winner.mode', 'batch');
+
+        $this->assertSame(3, DB::table('pemenang')->distinct()->count('peserta_undi_id'));
+        $this->assertSame([0, 0, 2, 2], HadiahUndi::orderBy('id')->pluck('stock_sisa')->all());
+    }
+
+    public function test_old_doorprize_default_is_corrected_once_and_admin_can_still_override_it(): void
+    {
+        HadiahUndi::whereKey(1)->update(['kategori' => 'Doorprize']);
+        $this->saveMode('single', 'doorprize');
+        $this->saveMode('single', 'suvenir');
+        (require database_path('migrations/2026_12_19_000002_enable_doorprize_category_draw.php'))->up();
+        $this->assertDatabaseHas('undian_category_modes', ['kategori' => 'doorprize', 'mode' => 'category']);
+        $this->assertDatabaseHas('undian_category_modes', ['kategori' => 'suvenir', 'mode' => 'single']);
+
+        $this->saveMode('single', 'doorprize');
+        $this->get(route('bcf.undian.live'))->assertOk()
+            ->assertSee('value="Doorprize" data-mode="single"', false);
+    }
+
     public function test_only_authenticated_users_can_save_valid_settings(): void
     {
         $url = route('bcf.undian.categories.update');

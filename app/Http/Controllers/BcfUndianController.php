@@ -246,6 +246,14 @@ class BcfUndianController extends Controller
         return redirect()->route('bcf.undian.index', ['tab' => 'hadiah']);
     }
 
+    public function settings()
+    {
+        return view('bcf.settings', [
+            'categoryModes' => UndianCategoryMode::categories(HadiahUndi::get(['id', 'kategori', 'status', 'stock_sisa'])),
+            'canSaveModes' => UndianCategoryMode::available(),
+        ]);
+    }
+
     public function updateCategoryModes(Request $request)
     {
         if (! UndianCategoryMode::available()) {
@@ -263,7 +271,9 @@ class BcfUndianController extends Controller
 
         UndianCategoryMode::upsert($validated['categories'], ['kategori'], ['mode']);
 
-        return redirect()->route('bcf.registrasi.admin')->with('modes_saved', true);
+        $destination = $request->input('source') === 'settings' ? 'bcf.undian.settings' : 'bcf.registrasi.admin';
+
+        return redirect()->route($destination)->with('modes_saved', true);
     }
 
     public function draw(Request $request)

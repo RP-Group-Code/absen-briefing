@@ -15,6 +15,11 @@
             @unless(request()->routeIs('bcf.registrasi.admin'))
                 <a href="{{ route('bcf.registrasi.admin') }}">Admin peserta</a>
             @endunless
+            @unless(request()->routeIs('bcf.undian.settings'))
+                <a class="hut-settings" href="{{ route('bcf.undian.settings') }}">
+                    <i class="fa-solid fa-gear" aria-hidden="true"></i> Pengaturan Undian
+                </a>
+            @endunless
         @endauth
         @if(request()->routeIs('bcf.registrasi.index'))
             <a href="#peserta">Cek peserta</a>

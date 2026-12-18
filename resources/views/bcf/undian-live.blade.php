@@ -1040,6 +1040,7 @@
                 <div class="live-links">
                     <a class="live-link primary" href="{{ route('bcf.undian.index') }}"><i class="fa-solid fa-table-columns"></i> Dashboard Undian</a>
                     <a class="live-link" href="{{ route('bcf.registrasi.admin') }}"><i class="fa-solid fa-shield-halved"></i> Portal Admin</a>
+                    <a class="live-link" href="{{ route('bcf.undian.settings') }}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Pengaturan Undian</a>
                 </div>
                 <div class="live-copy">BO Palembang Sriwijaya</div>
             </div>
@@ -1140,9 +1141,12 @@
                     </select>
 
                     <input type="hidden" id="liveDrawMode" name="draw_mode" value="single">
-                    <div id="liveModeHint" class="small fw-semibold" role="status"></div>
+                    <div class="small fw-semibold">
+                        <span id="liveModeHint" role="status"></span>
+                        <a id="liveModeSettings" href="{{ route('bcf.undian.settings') }}" hidden>Atur mode undian</a>
+                    </div>
                     <div class="live-buttons">
-                        <button class="live-btn live-btn-start" type="button" id="liveStartButton" disabled><i class="fa-solid fa-dice"></i> Mulai Undi</button>
+                        <button class="live-btn live-btn-start" type="button" id="liveStartButton" disabled><i class="fa-solid fa-dice"></i> <span id="liveStartLabel">Mulai Undi</span></button>
                         <button class="live-btn live-btn-stop is-disabled" type="button" id="liveStopButton"><i class="fa-solid fa-stop"></i> Stop</button>
                     </div>
 
@@ -1268,6 +1272,8 @@
             let isServerResultModal = initialShouldCelebrate;
             const drawMode = document.getElementById('liveDrawMode');
             const modeHint = document.getElementById('liveModeHint');
+            const modeSettings = document.getElementById('liveModeSettings');
+            const startLabel = document.getElementById('liveStartLabel');
             const winnerName = document.getElementById('liveWinnerName');
             const winnerPrize = document.getElementById('liveWinnerPrize');
             const winnerMeta = document.getElementById('liveWinnerMeta');
@@ -1888,6 +1894,8 @@
                 hadiahSearch.disabled = mass;
                 hadiahSelect.disabled = mass;
                 hadiahSelect.hidden = mass;
+                modeSettings.hidden = !hadiahCategory.value || mass;
+                startLabel.textContent = mass ? `Mulai Undi · ${slots} hadiah` : 'Mulai Undi';
                 const scope = mass ? 'Seluruh kategori' : mode === 'item' ? 'Seluruh stok hadiah terpilih' : 'Satu hadiah per undian';
                 modeHint.textContent = ready
                     ? scope + ' · ' + slots + ' hadiah untuk ' + slots + ' peserta.'
@@ -2013,8 +2021,8 @@
                 if (!spinTimer) {
                     winnerPrize.textContent = currentHadiahLabel();
                     winnerMeta.textContent = isBatchSelection()
-                        ? `Sistem akan mengundi seluruh item kategori ${currentBatchCategoryLabel()} sekaligus`
-                        : 'Peserta siap diundi';
+                        ? `Semua hadiah kategori ${currentBatchCategoryLabel()} akan diundi sekaligus`
+                        : 'Pilih satu jenis hadiah untuk melanjutkan';
                 }
                 syncStartButtonState();
             });

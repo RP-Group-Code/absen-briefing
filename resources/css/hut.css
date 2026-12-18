@@ -50,6 +50,8 @@ body {
     font-weight: 600;
     gap: 8px;
 }
+.hut-header .hut-settings { background: #edf4ff; }
+.hut-header .hut-settings:hover { background: #dbeaff; }
 .hut-header a:hover, .undi-nav a:hover, .undi-btn-light { background: #e8f1ff; }
 .hut-header .hut-primary, .undi-btn-primary { background: var(--bri); color: white; }
 .hut-header .hut-primary:hover, .undi-btn:hover { background: #073e91; color: white; }

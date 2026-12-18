@@ -35,7 +35,7 @@ class UndianCategoryMode extends Model
         $key = self::key($category);
 
         return $settings->get($key) ?? match ($key) {
-            'hadiah kecil', 'hadiah sedang' => 'category',
+            'doorprize', 'door prize', 'hadiah kecil', 'hadiah sedang' => 'category',
             'hadiah besar' => 'item',
             default => 'single',
         };

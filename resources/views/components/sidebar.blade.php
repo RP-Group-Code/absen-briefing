@@ -186,10 +186,18 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('bcf.undian.index') }}"
-                            class="nav-link {{ request()->routeIs('bcf.undian.*') ? 'active' : '' }}"
+                            class="nav-link {{ request()->routeIs('bcf.undian.index', 'bcf.undian.live') ? 'active' : '' }}"
                             style="padding:.55rem 1rem;font-size:.85rem" target="_blank">
                             <i class="bi bi-gift" style="font-size:.9rem"></i>
                             <span class="nav-label">Undian</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('bcf.undian.settings') }}"
+                            class="nav-link {{ request()->routeIs('bcf.undian.settings') ? 'active' : '' }}"
+                            style="padding:.55rem 1rem;font-size:.85rem" target="_blank">
+                            <i class="bi bi-gear" aria-hidden="true"></i>
+                            <span class="nav-label">Pengaturan Undian</span>
                         </a>
                     </li>
                 </ul>
