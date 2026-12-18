@@ -69,6 +69,8 @@ Route::middleware('auth')->group(function () {
         ->whereIn('jenis', ['peserta', 'hadiah'])
         ->name('bcf.undian.template');
     Route::post('/bcf-undian/peserta', [BcfUndianController::class, 'storePeserta'])->name('bcf.undian.peserta.store');
+    Route::delete('/bcf-undian/peserta/{peserta}', [BcfUndianController::class, 'destroyPeserta'])
+        ->whereNumber('peserta')->name('bcf.undian.peserta.destroy');
     Route::post('/bcf-undian/peserta/import', [BcfUndianController::class, 'importPeserta'])->name('bcf.undian.peserta.import');
     Route::post('/bcf-undian/hadiah', [BcfUndianController::class, 'storeHadiah'])->name('bcf.undian.hadiah.store');
     Route::post('/bcf-undian/hadiah/import', [BcfUndianController::class, 'importHadiah'])->name('bcf.undian.hadiah.import');

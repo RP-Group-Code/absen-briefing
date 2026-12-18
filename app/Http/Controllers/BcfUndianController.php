@@ -25,10 +25,29 @@ class BcfUndianController extends Controller
     {
         [$dashboard, $hadiahTersedia, $pesertaTersedia, $recentWinner] = $this->buildUndianSummary();
 
+        $search = trim((string) $request->string('peserta_search')->limit(150, ''));
+        $perPage = $request->integer('peserta_per_page', 10);
         $peserta = PesertaUndi::query()
+            ->withExists('pemenang')
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $jabatan = $this->pesertaUndiJabatanColumnName();
+                $query->where(function ($filter) use ($like, $jabatan) {
+                    $filter->where('nama', 'like', $like)
+                        ->orWhere('pn', 'like', $like)
+                        ->orWhere('unit_kerja', 'like', $like);
+                    if ($jabatan) {
+                        $filter->orWhere($jabatan, 'like', $like);
+                    }
+                });
+            })
             ->latest('id')
-            ->paginate(10, ['*'], 'peserta_page')
+            ->paginate(in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10, ['*'], 'peserta_page')
             ->withQueryString();
+
+        if ($peserta->currentPage() > $peserta->lastPage()) {
+            return redirect()->to($peserta->fragment('peserta')->url($peserta->lastPage()));
+        }
 
         $hadiah = HadiahUndi::query()
             ->when($this->hadiahUndiHasNoUrutColumn(), fn ($query) => $query->orderByRaw('CASE WHEN no_urut IS NULL THEN 1 ELSE 0 END')->orderBy('no_urut'))
@@ -108,6 +127,29 @@ class BcfUndianController extends Controller
             'pesertaPool',
             'presetWinners'
         ));
+    }
+
+    public function destroyPeserta(Request $request, int $peserta)
+    {
+        $request->validate(['confirmed' => 'accepted']);
+        $name = DB::transaction(function () use ($peserta) {
+            $participant = PesertaUndi::lockForUpdate()->findOrFail($peserta);
+            if ($participant->pemenang()->exists()) {
+                throw ValidationException::withMessages(['peserta' => 'Peserta memiliki riwayat kemenangan dan tidak dapat dihapus.']);
+            }
+            if (ManualUndian::where('peserta_undi_id', $participant->id)->exists()) {
+                throw ValidationException::withMessages(['peserta' => 'Batalkan preset di Undian manual sebelum menghapus peserta ini.']);
+            }
+
+            $participant->delete();
+
+            return $participant->nama;
+        });
+
+        $filters = $request->only(['peserta_search', 'peserta_per_page', 'peserta_page', 'hadiah_page', 'pemenang_page']);
+
+        return redirect()->to(route('bcf.undian.index', $filters).'#peserta')
+            ->with('peserta_deleted', $name);
     }
 
     public function storePeserta(Request $request)

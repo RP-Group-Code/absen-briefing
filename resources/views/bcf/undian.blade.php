@@ -29,12 +29,14 @@
             @endforeach
         </section>
         <nav class="undi-nav" aria-label="Bagian dashboard">
-            <a href="#hadiah">Hadiah</a>
             <a href="#peserta">Peserta</a>
+            <a href="#hadiah">Hadiah</a>
             <a href="#pemenang">Pemenang</a>
             <a href="#rekap">Rekap</a>
             <a href="#manual-undian">Undian manual</a>
         </nav>
+        @include('bcf.undian-peserta')
+
         <div class="undi-content">
             <div class="undi-stack">
                 <section id="hadiah" class="undi-card undi-section">
@@ -101,75 +103,6 @@
                         </div>
                         @if ($hadiah->hasPages())
                             <div class="undi-pagination">{{ $hadiah->fragment('hadiah')->links('pagination::bootstrap-5') }}</div>
-                        @endif
-                    </div>
-                </section>
-
-                <section id="peserta" class="undi-card undi-section">
-                    <div class="undi-card-head">
-                        <h2>Peserta</h2>
-                        <p>Tambahkan peserta atau impor daftar dari Excel atau CSV.</p>
-                    </div>
-                    <div class="undi-card-body">
-                        <form method="POST" action="{{ route('bcf.undian.peserta.store') }}">
-                            @csrf
-                            <div class="undi-form-grid">
-                                <div>
-                                    <label class="undi-label">Nama Peserta</label>
-                                    <input class="undi-input" name="nama" required>
-                                </div>
-                                <div>
-                                    <label class="undi-label">PN</label>
-                                    <input class="undi-input" name="pn">
-                                </div>
-                                <div>
-                                    <label class="undi-label">Unit Kerja</label>
-                                    <input class="undi-input" name="unit_kerja">
-                                </div>
-                                <div>
-                                    <label class="undi-label">Jabatan</label>
-                                    <input class="undi-input" name="jabatan">
-                                </div>
-                                <div>
-                                    <label class="undi-label">Status</label>
-                                    <select class="undi-select" name="status">
-                                        <option value="Belum Menang" selected>Belum Menang</option>
-                                        <option value="Menang">Menang</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="undi-actions">
-                                <button class="undi-btn undi-btn-primary" type="submit"><i class="fa-solid fa-user-plus"></i> Simpan Peserta</button>
-                            </div>
-                        </form>
-
-                        <form method="POST" action="{{ route('bcf.undian.peserta.import') }}" enctype="multipart/form-data" style="margin-top:18px;">
-                            @csrf
-                            @include('bcf.import-fields', ['jenis' => 'peserta'])
-                        </form>
-
-                        <div class="undi-table-wrap" style="margin-top:18px;">
-                            <table class="undi-table">
-                                <thead>
-                                    <tr><th>Nama</th><th>PN</th><th>Unit Kerja</th><th>Jabatan</th><th>Status</th></tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($peserta as $row)
-                                        <tr>
-                                            <td><strong>{{ $row->nama }}</strong></td>
-                                            <td>{{ $row->pn ?: '-' }}</td>
-                                            <td>{{ $row->unit_kerja ?: '-' }}</td>
-                                            <td>{{ $row->jabatan ?: '-' }}</td>
-                                            <td>{{ $row->status ?: '-' }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="5">Belum ada peserta.</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                        @if ($peserta->hasPages())
-                            <div class="undi-pagination">{{ $peserta->fragment('peserta')->links('pagination::bootstrap-5') }}</div>
                         @endif
                     </div>
                 </section>
