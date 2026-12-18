@@ -74,6 +74,28 @@ class UndianPesertaTest extends TestCase
         $this->assertDatabaseCount('manual_undian', 1);
     }
 
+    public function test_manual_presets_have_their_own_authenticated_page(): void
+    {
+        $url = route('bcf.undian.manual');
+        $this->get('/undi-manual')->assertRedirect(route('login'));
+        $this->actingAs(new User(['name' => 'Admin']));
+        $gift = HadiahUndi::create(['nama_hadiah' => 'Sepeda', 'kategori' => 'Grand Prize']);
+        $this->get($url)->assertOk()->assertSee('Simpan Preset Pemenang')
+            ->assertSee('Sepeda')->assertSee(route('bcf.undian.index').'#pemenang')
+            ->assertSee(route('bcf.undian.live'));
+        $data = ['peserta_undi_id' => 1, 'hadiah_undi_id' => $gift->id];
+        $this->post(route('bcf.undian.manual.store'), $data)->assertRedirect($url);
+        $preset = ManualUndian::sole();
+        $this->get(route('bcf.undian.index').'?peserta_per_page=25')->assertOk()->assertSee($url)
+            ->assertSee('Lihat preset')->assertDontSee('Simpan Preset Pemenang');
+        $this->get($url)->assertOk()->assertSee('Batalkan Preset')
+            ->assertViewHas('pesertaEligible', fn ($rows) => ! $rows->contains('id', 1));
+        $this->post(route('bcf.undian.manual.store'), $data)->assertRedirect($url);
+        $this->assertDatabaseCount('manual_undian', 1);
+        $this->delete(route('bcf.undian.manual.destroy', $preset->id))->assertRedirect($url);
+        $this->assertDatabaseCount('manual_undian', 0);
+    }
+
     private function recordWinners(int $count): HadiahUndi
     {
         $gift = HadiahUndi::create([

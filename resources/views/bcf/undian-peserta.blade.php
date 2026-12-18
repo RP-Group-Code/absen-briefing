@@ -50,7 +50,7 @@
                             @if ($row->pemenang_exists)
                                 <span class="small text-secondary">Tercatat sebagai pemenang</span>
                             @elseif ($manualUndianList->contains('peserta_undi_id', $row->id))
-                                <a href="#manual-undian">Lihat preset</a>
+                                <a href="{{ route('bcf.undian.manual') }}">Lihat preset</a>
                             @else
                                 <form method="POST" class="undi-delete" data-nama="{{ $row->nama }}" data-pn="{{ $row->pn }}"
                                     action="{{ route('bcf.undian.peserta.destroy', ['peserta' => $row->id] + request()->only('peserta_search', 'peserta_per_page', 'peserta_page', 'hadiah_page', 'pemenang_page')) }}">

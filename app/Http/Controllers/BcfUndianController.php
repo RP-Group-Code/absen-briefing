@@ -81,6 +81,22 @@ class BcfUndianController extends Controller
             return redirect()->to($pemenang->fragment('pemenang')->url($pemenang->lastPage()));
         }
 
+        $manualUndianList = ManualUndian::get(['peserta_undi_id']);
+
+        return view('bcf.undian', compact(
+            'peserta',
+            'hadiah',
+            'pemenang',
+            'dashboard',
+            'hadiahTersedia',
+            'pesertaTersedia',
+            'recentWinner',
+            'manualUndianList'
+        ));
+    }
+
+    public function manual()
+    {
         $manualUndianList = ManualUndian::with(['peserta', 'hadiah'])->latest('id')->get();
 
         $pesertaEligible = PesertaUndi::query()
@@ -102,18 +118,7 @@ class BcfUndianController extends Controller
             ->orderBy('nama_hadiah')
             ->get();
 
-        return view('bcf.undian', compact(
-            'peserta',
-            'hadiah',
-            'pemenang',
-            'dashboard',
-            'hadiahTersedia',
-            'pesertaTersedia',
-            'recentWinner',
-            'manualUndianList',
-            'pesertaEligible',
-            'hadiahEligible'
-        ));
+        return view('bcf.undian-manual', compact('manualUndianList', 'pesertaEligible', 'hadiahEligible'));
     }
 
     public function live()
@@ -1154,25 +1159,25 @@ class BcfUndianController extends Controller
         $peserta = PesertaUndi::findOrFail($validated['peserta_undi_id']);
         if ($peserta->status === 'Menang' || $peserta->pemenang()->exists()) {
             Alert::error('Gagal', 'Peserta ini sudah menang undian.');
-            return redirect()->to(route('bcf.undian.index') . '#manual-undian');
+            return redirect()->route('bcf.undian.manual');
         }
 
         if (ManualUndian::where('peserta_undi_id', $validated['peserta_undi_id'])->exists()) {
             Alert::error('Gagal', 'Peserta ini sudah di-preset untuk hadiah lain.');
-            return redirect()->to(route('bcf.undian.index') . '#manual-undian');
+            return redirect()->route('bcf.undian.manual');
         }
 
         $hadiah = HadiahUndi::findOrFail($validated['hadiah_undi_id']);
         $currentPresets = ManualUndian::where('hadiah_undi_id', $validated['hadiah_undi_id'])->count();
         if ($currentPresets >= $hadiah->stock_sisa) {
             Alert::error('Gagal', 'Preset untuk hadiah ini sudah penuh.');
-            return redirect()->to(route('bcf.undian.index') . '#manual-undian');
+            return redirect()->route('bcf.undian.manual');
         }
 
         ManualUndian::create($validated);
 
         Alert::success('Berhasil', 'Manual undian berhasil disimpan.');
-        return redirect()->to(route('bcf.undian.index') . '#manual-undian');
+        return redirect()->route('bcf.undian.manual');
     }
 
     public function destroyManualUndian($id)
@@ -1181,6 +1186,6 @@ class BcfUndianController extends Controller
         $manual->delete();
 
         Alert::success('Berhasil', 'Manual undian berhasil dibatalkan.');
-        return redirect()->to(route('bcf.undian.index') . '#manual-undian');
+        return redirect()->route('bcf.undian.manual');
     }
 }
