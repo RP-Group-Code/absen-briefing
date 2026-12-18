@@ -56,12 +56,30 @@ class BcfUndianController extends Controller
             ->paginate(10, ['*'], 'hadiah_page')
             ->withQueryString();
 
+        $winnerSearch = trim((string) $request->string('pemenang_search')->limit(150, ''));
+        $winnerSize = $request->integer('pemenang_per_page', 10);
         $pemenang = Pemenang::query()
             ->with(['peserta', 'hadiah'])
+            ->when($winnerSearch !== '', function ($query) use ($winnerSearch) {
+                $like = '%'.$winnerSearch.'%';
+                $query->where(function ($filter) use ($like, $winnerSearch) {
+                    $filter->whereHas('peserta', fn ($q) => $q->where('nama', 'like', $like)
+                        ->orWhere('pn', 'like', $like)->orWhere('unit_kerja', 'like', $like))
+                        ->orWhereHas('hadiah', fn ($q) => $q->where('nama_hadiah', 'like', $like)
+                            ->orWhere('kategori', 'like', $like));
+                    if (preg_match('/^#?([0-9]+)$/', $winnerSearch, $matches)) {
+                        $filter->orWhere('undian_ke', $matches[1]);
+                    }
+                });
+            })
             ->latest('won_at')
             ->latest('id')
-            ->paginate(10, ['*'], 'pemenang_page')
+            ->paginate(in_array($winnerSize, [10, 25, 50, 100], true) ? $winnerSize : 10, ['*'], 'pemenang_page')
             ->withQueryString();
+
+        if ($pemenang->currentPage() > $pemenang->lastPage()) {
+            return redirect()->to($pemenang->fragment('pemenang')->url($pemenang->lastPage()));
+        }
 
         $manualUndianList = ManualUndian::with(['peserta', 'hadiah'])->latest('id')->get();
 
@@ -586,33 +604,41 @@ class BcfUndianController extends Controller
     public function reject(Request $request)
     {
         $validated = $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'integer|exists:pemenang,id',
+            'confirmed' => ['accepted'],
+            'password' => ['required', 'string', 'current_password'],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct'],
+        ], [
+            'password.required' => 'Masukkan kata sandi akun Anda.',
+            'password.current_password' => 'Kata sandi akun Anda salah.',
+            'confirmed.accepted' => 'Konfirmasi pembatalan terlebih dahulu.',
         ]);
 
         DB::transaction(function () use ($validated) {
-            $pemenangList = Pemenang::whereIn('id', $validated['ids'])->get();
-
-            foreach ($pemenangList as $pemenang) {
-                // Revert peserta status
-                if ($pemenang->peserta) {
-                    $pemenang->peserta->forceFill(['status' => 'Belum Menang'])->save();
-                }
-
-                // Restore hadiah stock
-                if ($pemenang->hadiah) {
-                    $hadiah = $pemenang->hadiah;
-                    $newStock = $hadiah->stock_sisa + 1;
-                    $hadiah->forceFill([
-                        'stock_sisa' => $newStock,
-                        'status' => true,
-                    ])->save();
-                }
-
-                // Delete pemenang
-                $pemenang->delete();
+            $winners = Pemenang::whereIn('id', $validated['ids'])->orderBy('id')->lockForUpdate()->get();
+            if ($winners->count() !== count($validated['ids'])) {
+                throw ValidationException::withMessages(['ids' => 'Data pemenang sudah berubah. Muat ulang halaman.']);
             }
-        });
+
+            $participants = PesertaUndi::whereIn('id', $winners->pluck('peserta_undi_id'))
+                ->orderBy('id')->lockForUpdate()->get();
+            $prizes = HadiahUndi::whereIn('id', $winners->pluck('hadiah_undi_id'))
+                ->orderBy('id')->lockForUpdate()->get();
+            $counts = $winners->countBy('hadiah_undi_id');
+
+            Pemenang::whereKey($winners->modelKeys())->delete();
+            foreach ($participants as $participant) {
+                if (! $participant->pemenang()->exists()) {
+                    $participant->update(['status' => 'Belum Menang']);
+                }
+            }
+            foreach ($prizes as $prize) {
+                $prize->update([
+                    'stock_sisa' => min($prize->stock_total, $prize->stock_sisa + $counts[$prize->id]),
+                    'status' => true,
+                ]);
+            }
+        }, 3);
 
         return response()->json([
             'success' => true,

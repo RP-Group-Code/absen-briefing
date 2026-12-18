@@ -1,4 +1,4 @@
-<section id="peserta" class="undi-card undi-section mb-3">
+<section id="peserta" class="undi-card undi-section mt-3">
     @if (session()->has('peserta_deleted'))
         <div role="status" class="alert alert-success">{{ session('peserta_deleted') }} telah dihapus dari daftar undian.</div>
     @endif

@@ -29,13 +29,13 @@
             @endforeach
         </section>
         <nav class="undi-nav" aria-label="Bagian dashboard">
+            <a href="#pemenang">Pemenang</a>
             <a href="#peserta">Peserta</a>
             <a href="#hadiah">Hadiah</a>
-            <a href="#pemenang">Pemenang</a>
             <a href="#rekap">Rekap</a>
             <a href="#manual-undian">Undian manual</a>
         </nav>
-        @include('bcf.undian-peserta')
+        @include('bcf.undian-pemenang')
 
         <div class="undi-content">
             <div class="undi-stack">
@@ -117,37 +117,6 @@
                     @if ($round = $winner['undian_ke'] ?? $recentWinner?->undian_ke)
                         <div class="undi-badge"><i class="fa-solid fa-ticket"></i> Undian ke-{{ $round }}</div>
                     @endif
-                </section>
-
-                <section id="pemenang" class="undi-card undi-section">
-                    <div class="undi-card-head">
-                        <h2>Pemenang</h2>
-                        <p>Rekap data pemenang beserta hadiah yang didapatkan.</p>
-                    </div>
-                    <div class="undi-card-body">
-                        <div class="undi-table-wrap">
-                            <table class="undi-table">
-                                <thead>
-                                    <tr><th>Undian</th><th>Peserta</th><th>Hadiah</th><th>Waktu</th></tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($pemenang as $row)
-                                        <tr>
-                                            <td>#{{ $row->undian_ke }}</td>
-                                            <td><strong>{{ $row->peserta?->nama }}</strong><br><span style="color:var(--undi-muted)">{{ $row->peserta?->pn ?: '-' }}</span></td>
-                                            <td><strong>{{ $row->hadiah?->nama_hadiah }}</strong><br><span style="color:var(--undi-muted)">{{ $row->hadiah?->kategori ?: '-' }}</span></td>
-                                            <td>{{ optional($row->won_at)->format('d M Y H:i') }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="4">Belum ada data pemenang.</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                        @if ($pemenang->hasPages())
-                            <div class="undi-pagination">{{ $pemenang->fragment('pemenang')->links('pagination::bootstrap-5') }}</div>
-                        @endif
-                    </div>
                 </section>
 
                 <section id="rekap" class="undi-card undi-section">
@@ -254,6 +223,7 @@
                 </section>
             </div>
         </div>
+        @include('bcf.undian-peserta')
         <details class="undi-reset-panel">
             <summary>Reset data undian</summary>
             <p>Setiap reset memerlukan konfirmasi dan kata sandi akun.</p>

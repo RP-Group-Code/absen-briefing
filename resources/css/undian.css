@@ -84,24 +84,24 @@
 .undi-filter { display: flex; align-items: center; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
 .undi-filter .undi-input { flex: 1 1 250px; min-width: 0; }
 .undi-filter .undi-select { width: auto; }
-#peserta .undi-table td { padding-block: 8px; }
-#peserta .undi-table tbody tr:hover { background: #f6faff; }
-.undi-delete .undi-reset-btn { padding: 7px 12px; font-size: .82rem; }
+:is(#peserta, #pemenang) .undi-table td { padding-block: 8px; }
+:is(#peserta, #pemenang) .undi-table tbody tr:hover { background: #f6faff; }
+:is(.undi-delete, #pemenang) .undi-reset-btn { padding: 7px 12px; font-size: .82rem; }
 #pesertaForm form + form { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 @media (max-width: 760px) {
     .undi-filter .undi-input { flex-basis: 100%; }
-    #peserta .undi-table, #peserta tbody { display: block; }
-    #peserta thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-    #peserta tr {
+    :is(#peserta, #pemenang) .undi-table, :is(#peserta, #pemenang) tbody { display: block; }
+    :is(#peserta, #pemenang) thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    :is(#peserta, #pemenang) tr {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 4px 10px;
         padding: 12px 0;
         border-top: 1px solid var(--line);
     }
-    #peserta .undi-table td { grid-column: 1 / -1; border: 0; padding: 0; overflow-wrap: anywhere; }
-    #peserta .undi-table .participant-no { grid-column: 1; color: var(--muted); }
-    #peserta .undi-table .participant-name { grid-column: 2; }
-    #peserta td[data-label]::before { content: attr(data-label); display: inline-block; width: 86px; color: var(--muted); }
-    #peserta .undi-delete { margin-top: 5px; }
+    :is(#peserta, #pemenang) .undi-table td { grid-column: 1 / -1; border: 0; padding: 0; overflow-wrap: anywhere; }
+    :is(#peserta, #pemenang) .undi-table .participant-no { grid-column: 1; color: var(--muted); }
+    :is(#peserta, #pemenang) .undi-table .participant-name { grid-column: 2; }
+    :is(#peserta, #pemenang) td[data-label]::before { content: attr(data-label); display: inline-block; width: 86px; color: var(--muted); }
+    :is(#peserta, #pemenang) .undi-delete { margin-top: 5px; }
 }

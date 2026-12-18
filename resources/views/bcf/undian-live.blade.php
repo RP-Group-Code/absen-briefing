@@ -1250,6 +1250,7 @@
 @endsection
 
 @push('scripts')
+    @include('bcf.undian-reject')
     <script>
         (() => {
             const pool = @json($pesertaPoolJson);
@@ -2115,65 +2116,9 @@
                     return;
                 }
 
-                Swal.fire({
-                    title: 'Gugurkan Pemenang?',
-                    text: 'Apakah Anda yakin ingin membatalkan pemenang ini? Hadiah akan dikembalikan ke stok.',
-                    icon: 'warning',
-                    iconColor: '#ff4a72',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Ya, Gugurkan!',
-                    cancelButtonText: 'Batal',
-                    background: '#083b82',
-                    color: '#f7f7f9'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        fetch('{{ route("bcf.undian.reject") }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            body: JSON.stringify({
-                                ids: currentWinnerIds
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Berhasil',
-                                    text: 'Pemenang telah digugurkan.',
-                                    background: '#083b82',
-                                    color: '#f7f7f9',
-                                    confirmButtonColor: '#28a745'
-                                }).then(() => {
-                                    window.location.reload();
-                                });
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Gagal',
-                                    text: data.message || 'Terjadi kesalahan saat menggugurkan pemenang.',
-                                    background: '#083b82',
-                                    color: '#f7f7f9'
-                                });
-                            }
-                        })
-                        .catch(err => {
-                            console.error(err);
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Gagal',
-                                text: 'Koneksi gagal atau terjadi kesalahan server.',
-                                background: '#083b82',
-                                color: '#f7f7f9'
-                            });
-                        });
-                    }
-                });
+                confirmWinnerRemoval(currentWinnerIds, currentWinnerIds.length > 1
+                    ? 'Semua ' + currentWinnerIds.length + ' kemenangan dalam hasil ini akan dibatalkan.'
+                    : 'Kemenangan ini akan dibatalkan.');
             });
         })();
     </script>
