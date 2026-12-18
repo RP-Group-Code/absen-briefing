@@ -46,6 +46,7 @@ class BcfUndianController extends Controller
             ->withQueryString();
 
         if ($peserta->currentPage() > $peserta->lastPage()) {
+            $request->session()->keep('peserta_deleted');
             return redirect()->to($peserta->fragment('peserta')->url($peserta->lastPage()));
         }
 

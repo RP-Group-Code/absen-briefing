@@ -79,3 +79,29 @@
     .undi-nav a { padding: 9px; font-size: .82rem; }
     .undi-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.undi-count { color: var(--bri); font-size: .9rem; background: #edf4ff; padding: 4px 10px; border-radius: 12px; vertical-align: middle; }
+.undi-filter { display: flex; align-items: center; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+.undi-filter .undi-input { flex: 1 1 250px; min-width: 0; }
+.undi-filter .undi-select { width: auto; }
+#peserta .undi-table td { padding-block: 8px; }
+#peserta .undi-table tbody tr:hover { background: #f6faff; }
+.undi-delete .undi-reset-btn { padding: 7px 12px; font-size: .82rem; }
+#pesertaForm form + form { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) {
+    .undi-filter .undi-input { flex-basis: 100%; }
+    #peserta .undi-table, #peserta tbody { display: block; }
+    #peserta thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    #peserta tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 10px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+    }
+    #peserta .undi-table td { grid-column: 1 / -1; border: 0; padding: 0; overflow-wrap: anywhere; }
+    #peserta .undi-table .participant-no { grid-column: 1; color: var(--muted); }
+    #peserta .undi-table .participant-name { grid-column: 2; }
+    #peserta td[data-label]::before { content: attr(data-label); display: inline-block; width: 86px; color: var(--muted); }
+    #peserta .undi-delete { margin-top: 5px; }
+}
