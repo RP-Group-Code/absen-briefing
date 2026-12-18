@@ -1,7 +1,7 @@
-@extends('layouts.app-public')
+@extends('layouts.hut')
 
-@section('title', 'BCF Registrasi')
-@section('description', 'Registrasi peserta BCF Branch Office Palembang Sriwijaya.')
+@section('title', 'Registrasi HUT ke-131 BRI')
+@section('description', 'Registrasi peserta HUT ke-131 BRI Branch Office Palembang Sriwijaya.')
 
 @php
     $colorHexMap = [
@@ -20,7 +20,7 @@
 @push('styles')
     <style>
         :root {
-            --bcf-blue: #075bc7;
+            --bcf-blue: var(--bri);
             --bcf-blue-deep: #064497;
             --bcf-cyan: #69c9eb;
             --bcf-ink: #14233b;
@@ -37,57 +37,14 @@
         body::before, body::after { display: none !important; }
         .bcf-page { overflow: hidden; background: var(--bcf-soft); }
 
-        .bcf-hero {
-            min-height: 100svh;
-            position: relative;
-            display: flex;
-            align-items: center;
-            isolation: isolate;
-            background: var(--bcf-blue);
-            background-image: linear-gradient(90deg, rgba(3, 61, 143, .9), rgba(7, 91, 199, .82)), url('{{ asset('images/bcf-hero.png') }}');
-            background-size: cover;
-            background-position: center;
-        }
-        .bcf-hero::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background: linear-gradient(180deg, rgba(2, 31, 86, .22), transparent 45%, rgba(2, 28, 83, .38));
-        }
-        .bcf-ambient-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: .68; pointer-events: none; }
-        .bcf-brand, .bcf-hero-inner, .bcf-scroll, .bcf-hero-admin { z-index: 1; }
-        .bcf-brand, .bcf-hero-inner, .bcf-scroll, .bcf-hero-admin { position: relative; }
-        .bcf-brand { position: absolute; }
-        .bcf-hero-inner { width: min(1120px, calc(100% - 40px)); margin: auto; text-align: center; padding: 112px 0 92px; }
-        .bcf-brand { position: absolute; top: 28px; left: max(28px, 5%); color: #fff; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 1.15rem; text-align: left; }
-        .bcf-hero-admin { position: absolute; top: 28px; right: max(28px, 5%); display: flex; align-items: flex-start; }
-        .bcf-hero-admin-link { display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.32); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; font-size: .92rem; font-weight: 800; letter-spacing: .04em; padding: 14px 18px; text-decoration: none; backdrop-filter: blur(10px); box-shadow: 0 10px 28px rgba(4, 20, 59, .18); }
-        .bcf-hero-admin-link i { font-size: 1rem; }
-        .bcf-hero-admin-link:hover { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.4); }
-        .bcf-brand span { display: block; color: var(--bcf-cyan); font-size: .76rem; letter-spacing: .18em; margin-top: 10px; }
-        .bcf-hero-copy { max-width: 650px; margin: 0 auto; color: #fff; }
-        .bcf-kicker { display: inline-flex; color: rgba(255, 215, 0, .95); font-weight: 800; font-size: clamp(.95rem, 2vw, 1.35rem); letter-spacing: .08em; text-transform: uppercase; }
-        .bcf-hero-logo { display: block; width: min(560px, 84vw); max-height: 390px; object-fit: contain; margin: 30px auto 18px; filter: drop-shadow(0 12px 18px rgba(0, 27, 83, .24)); }
-        .bcf-hero h1 { font-size: clamp(3.2rem, 9vw, 7rem); line-height: .9; letter-spacing: -.08em; margin: 24px 0 18px; font-weight: 800; }
-        .bcf-hero h1 em { color: var(--bcf-cyan); font-style: normal; }
-        .bcf-hero p { max-width: 650px; margin: 0 auto; font-size: clamp(.85rem, 2vw, 1rem); color: rgba(255, 215, 0, .95); font-weight: 700; }
-        .bcf-hero-slogan { letter-spacing: .01em; }
-        .bcf-hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 42px; }
-        .bcf-btn { border: 0; border-radius: 12px; min-width: 190px; padding: 15px 22px; font-weight: 800; letter-spacing: .03em; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
-        .bcf-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,.2); }
-        .bcf-btn-primary { background: #fff; color: var(--bcf-blue-deep); }
-        .bcf-btn-secondary { color: #fff; border: 2px solid rgba(255,255,255,.72); background: rgba(6, 64, 150, .2); }
-        .bcf-scroll { position: absolute; bottom: 24px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateX(-50%); color: rgba(255,255,255,.72); font-size: .75rem; letter-spacing: .13em; text-transform: uppercase; text-align: center; }
-
-        .bcf-content { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 70px 0 90px; }
+        .bcf-content { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 60px; }
         .bcf-section { scroll-margin-top: 24px; margin-bottom: 34px; }
         .bcf-card { background: #fff; border: 1px solid #e1e9f3; border-radius: 18px; box-shadow: 0 12px 35px rgba(18, 59, 108, .07); overflow: hidden; }
         .bcf-card.is-loading { opacity: .55; transition: opacity .2s ease; pointer-events: none; }
         .bcf-card-head { border-top: 5px solid var(--bcf-blue); padding: 26px 28px 20px; }
         .bcf-card-head-with-action { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
         .bcf-admin-link { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #b9cfe8; border-radius: 9px; background: #fff; color: var(--bcf-blue-deep); font-size: .76rem; font-weight: 800; padding: 9px 12px; text-decoration: none; white-space: nowrap; }
-        .bcf-admin-link:hover { background: #edf8fd; border-color: var(--bcf-cyan); color: var(--bcf-blue-deep); }
+        .bcf-admin-link:hover { background: #f2f7ff; border-color: var(--bcf-cyan); color: var(--bcf-blue-deep); }
         .bcf-card-head h2 { margin: 0 0 7px; font-size: 1.45rem; font-weight: 800; }
         .bcf-card-head p { margin: 0; color: var(--bcf-muted); }
         .bcf-form-body { padding: 0 28px 28px; }
@@ -109,11 +66,11 @@
         .bcf-picker .select2-results__option { padding: 10px 13px; }
         .bcf-picker-mode { display: flex; justify-content: flex-end; margin-top: 10px; }
         .bcf-manual-toggle { display: inline-flex; align-items: center; border: 1px solid #8dd5ed; border-radius: 8px; background: #fff; color: var(--bcf-blue-deep); font-size: .76rem; font-weight: 800; line-height: 1; padding: 8px 11px; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
-        .bcf-manual-toggle:hover { border-color: var(--bcf-blue); background: #edf8fd; transform: translateY(-1px); }
+        .bcf-manual-toggle:hover { border-color: var(--bcf-blue); background: #f2f7ff; transform: translateY(-1px); }
         .bcf-selection-feedback { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #b9e4f1; border-radius: 10px; padding: 11px 13px; margin-top: 13px; color: var(--bcf-blue-deep); font-size: .83rem; }
         .bcf-selection-feedback[hidden] { display: none; }
         .bcf-selection-feedback i { color: #28a879; font-size: 1.1rem; }
-        .bcf-picker { background: #edf8fd; border: 1px dashed #8dd5ed; border-radius: 12px; padding: 15px; margin-bottom: 22px; }
+        .bcf-picker { background: #f2f7ff; border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin-bottom: 22px; }
         .bcf-picker label { color: var(--bcf-blue-deep); }
         .bcf-help { color: var(--bcf-muted); font-size: .78rem; }
         .bcf-submit { background: var(--bcf-blue); color: #fff; border: 0; border-radius: 10px; padding: 13px 22px; font-weight: 800; }
@@ -179,20 +136,8 @@
         .bcf-assignment-item { background: var(--bcf-soft); border: 1px solid #e0e9f4; border-radius: 13px; padding: 15px; }
         .bcf-assignment-item small { display: block; color: var(--bcf-muted); font-size: .73rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
         .bcf-assignment-item strong { color: var(--bcf-blue-deep); font-size: 1.05rem; }
-        .bcf-assignment-note { background: #edf8fd; color: var(--bcf-blue-deep); border-radius: 10px; padding: 12px 14px; font-size: .82rem; margin-top: 15px; }
+        .bcf-assignment-note { background: #f2f7ff; color: var(--bcf-blue-deep); border-radius: 10px; padding: 12px 14px; font-size: .82rem; margin-top: 15px; }
         @media (max-width: 700px) {
-            .bcf-brand { top: 24px; left: 20px; font-size: 1rem; }
-            .bcf-brand span { font-size: .62rem; letter-spacing: .12em; margin-top: 7px; }
-            .bcf-hero-admin { top: 20px; right: 20px; }
-            .bcf-hero-admin-link { font-size: .7rem; padding: 10px 12px; gap: 7px; border-radius: 12px; }
-            .bcf-hero-admin-link i { font-size: .78rem; }
-            .bcf-hero-inner { width: min(100% - 28px, 540px); }
-            .bcf-hero-inner { padding-top: 132px; padding-bottom: 112px; }
-            .bcf-hero-logo { width: min(430px, 88vw); max-height: 270px; margin-top: 25px; }
-            .bcf-hero-actions { flex-direction: column; align-items: center; gap: 12px; margin-top: 36px; }
-            .bcf-btn { width: min(390px, 86vw); }
-            .bcf-scroll { bottom: 16px; }
-            .bcf-hero h1 { font-size: clamp(3rem, 18vw, 5rem); }
             .bcf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 8px 4px; background: #fff; border: 1px solid #e1e9f3; border-radius: 14px; box-shadow: 0 8px 22px rgba(18, 59, 108, .06); }
             .bcf-stat { min-width: 0; border: 0; border-right: 1px solid #e6edf5; border-radius: 0; box-shadow: none; padding: 10px 6px; text-align: center; }
             .bcf-stat:last-child { border-right: 0; }
@@ -238,32 +183,8 @@
 
 @section('content')
     <main class="bcf-page">
-        <section class="bcf-hero" aria-label="BCF Registration">
-            <canvas id="bcfAmbientCanvas" class="bcf-ambient-canvas" aria-hidden="true"></canvas>
-            <div class="bcf-brand">BRI <span>Branch Office Palembang Sriwijaya</span></div>
-            @auth
-                <div class="bcf-hero-admin">
-                    <a href="{{ route('bcf.registrasi.admin') }}" class="bcf-hero-admin-link">
-                        <i class="fa-solid fa-shield-halved"></i> Portal Admin
-                    </a>
-                </div>
-            @endauth
-            <div class="bcf-hero-inner">
-                <div class="bcf-hero-copy">
-                    <span class="bcf-kicker">BCF BO SRIWIJAYA 2026</span>
-                    <img class="bcf-hero-logo" src="{{ asset('images/bcf-logo2.png') }}" alt="BRILiaN Culture Fest 2026">
-                    <p class="bcf-hero-slogan">“The Golden Dynasty of Sriwijaya: Rise of the Royals”</p>
-                    
-                    <div class="bcf-hero-actions">
-                        <a class="bcf-btn bcf-btn-primary" href="#registrasi"><i class="fa-solid fa-pen-to-square me-2"></i>REGISTRASI</a>
-                        <a class="bcf-btn bcf-btn-secondary" href="#peserta"><i class="fa-solid fa-users me-2"></i>CEK DATA PESERTA</a>
-                    </div>
-                </div>
-            </div>
-            <div class="bcf-scroll"><i class="fa-solid fa-arrow-down me-2"></i>Scroll untuk melanjutkan</div>
-        </section>
-
         <div class="bcf-content">
+            @include('bcf.header', ['heading' => 'Registrasi HUT ke-131 BRI'])
             @if (session('success'))
                 <div class="alert alert-success border-0 shadow-sm mb-4">{{ session('success') }}</div>
             @endif
@@ -291,7 +212,7 @@
                         <input type="hidden" name="assignment_token" value="{{ $assignmentToken }}">
                         <div class="bcf-picker">
                             <div id="dropdownEntryWrap">
-                                <label for="select_pekerja_create" class="bcf-label"><i class="fa-solid fa-magnifying-glass mwe-2"></i>Cari Nama / PN Peserta <span class="bcf-required">*</span></label>
+                                <label for="select_pekerja_create" class="bcf-label"><i class="fa-solid fa-magnifying-glass me-2"></i>Cari Nama / PN Peserta <span class="bcf-required">*</span></label>
                                 <select id="select_pekerja_create" name="nama" class="form-select bcf-select mt-1" required>
                                     <option value="">-- Pilih Nama Anda --</option>
                                     @foreach ($bcfWorkers as $worker)
@@ -301,8 +222,8 @@
                                 </select>
                             </div>
                             <div id="manualEntryWrap" hidden>
-                                <label for="create_nama_manual" class="bcf-label"><i class="fa-solid fa-keyboard me-2"></i>NamaLengkap Peserta Manual <span class="bcf-required">*</span></label>
-                                <input id="create_nama_manual" class="form-control bcf-input mt-1" placeholder="Ketik Nama Lengkap Anda !!" disabled>
+                                <label for="create_nama_manual" class="bcf-label"><i class="fa-solid fa-keyboard me-2"></i>Nama lengkap Peserta Manual <span class="bcf-required">*</span></label>
+                                <input id="create_nama_manual" class="form-control bcf-input mt-1" placeholder="Ketik nama lengkap Anda" disabled>
                             </div>
                             <div class="bcf-picker-mode"><button type="button" id="manualEntryToggle" class="bcf-manual-toggle">Isi nama manual</button></div>
                             <div class="bcf-help mt-2">Ketik nama atau PN pada kolom pencarian, lalu klik hasil peserta yang sesuai.</div>
@@ -419,172 +340,6 @@
         window.addEventListener('pageshow', resetBcfScroll);
 
         document.addEventListener('DOMContentLoaded', function () {
-            const ambientCanvas = document.getElementById('bcfAmbientCanvas');
-            const ambientHero = document.querySelector('.bcf-hero');
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            if (ambientCanvas && ambientHero && !reducedMotion) {
-                const context = ambientCanvas.getContext('2d');
-                let particles = [];
-                let ornaments = [];
-                let width = 0;
-                let height = 0;
-                let animationFrame;
-
-                const resizeAmbient = function () {
-                    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-                    width = ambientHero.clientWidth;
-                    height = ambientHero.clientHeight;
-                    ambientCanvas.width = width * ratio;
-                    ambientCanvas.height = height * ratio;
-                    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-                    const total = Math.min(110, Math.max(45, Math.floor(width / 13)));
-                    particles = Array.from({ length: total }, () => ({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        radius: Math.random() * 2.2 + .7,
-                        speedX: (Math.random() - .5) * .28,
-                        speedY: (Math.random() - .5) * .2,
-                        phase: Math.random() * Math.PI * 2,
-                        gold: Math.random() > .48,
-                    }));
-                    const ornamentTotal = Math.min(20, Math.max(10, Math.floor(width / 55)));
-                    ornaments = Array.from({ length: ornamentTotal }, (_, index) => ({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        size: Math.random() * 12 + 7,
-                        speedX: (Math.random() - .5) * .22,
-                        speedY: (Math.random() - .5) * .14,
-                        rotation: Math.random() * Math.PI,
-                        phase: Math.random() * Math.PI * 2,
-                        kind: index % 3,
-                    }));
-                };
-
-                const drawAmbient = function (time) {
-                    context.clearRect(0, 0, width, height);
-                    const pulse = (Math.sin(time * .0007) + 1) / 2;
-                    const centerX = width * .5;
-                    const centerY = height * .5;
-
-                    context.save();
-                    context.translate(centerX, centerY);
-                    context.rotate(time * .00006);
-                    context.strokeStyle = `rgba(190, 234, 250, ${.2 + pulse * .1})`;
-                    context.lineWidth = 1.7;
-                    context.setLineDash([5, 9]);
-                    context.beginPath();
-                    context.ellipse(0, 0, Math.min(width, height) * .27, Math.min(width, height) * .43, 0, 0, Math.PI * 2);
-                    context.stroke();
-                    context.restore();
-
-                    const glows = [
-                        [width * .16, height * .25, 'rgba(105, 201, 235, .2)'],
-                        [width * .84, height * .34, 'rgba(255, 215, 0, .16)'],
-                        [width * .5, height * .78, 'rgba(105, 201, 235, .16)'],
-                        [width * .62, height * .12, 'rgba(255, 215, 0, .1)'],
-                    ];
-                    glows.forEach(([x, y, color]) => {
-                        const gradient = context.createRadialGradient(x, y, 0, x, y, Math.min(width, height) * .2);
-                        gradient.addColorStop(0, color);
-                        gradient.addColorStop(1, 'rgba(105, 201, 235, 0)');
-                        context.fillStyle = gradient;
-                        context.beginPath();
-                        context.arc(x, y, Math.min(width, height) * .2, 0, Math.PI * 2);
-                        context.fill();
-                    });
-
-                    ornaments.forEach((ornament, index) => {
-                        ornament.x += ornament.speedX;
-                        ornament.y += ornament.speedY;
-                        ornament.rotation += .0025 + Math.sin(time * .0007 + ornament.phase) * .0008;
-                        if (ornament.x < -30) ornament.x = width + 30;
-                        if (ornament.x > width + 30) ornament.x = -30;
-                        if (ornament.y < -30) ornament.y = height + 30;
-                        if (ornament.y > height + 30) ornament.y = -30;
-
-                        const ornamentAlpha = .36 + Math.sin(time * .001 + ornament.phase) * .12;
-                        context.save();
-                        context.translate(ornament.x, ornament.y);
-                        context.rotate(ornament.rotation);
-                        context.strokeStyle = `rgba(255, 215, 0, ${ornamentAlpha})`;
-                        context.fillStyle = `rgba(255, 215, 0, ${ornamentAlpha * .18})`;
-                        context.lineWidth = 1.35;
-                        context.beginPath();
-                        if (ornament.kind === 0) {
-                            context.moveTo(0, -ornament.size);
-                            context.lineTo(ornament.size * .58, 0);
-                            context.lineTo(0, ornament.size);
-                            context.lineTo(-ornament.size * .58, 0);
-                            context.closePath();
-                        } else if (ornament.kind === 1) {
-                            context.arc(0, 0, ornament.size * .62, 0, Math.PI * 2);
-                        } else {
-                            context.moveTo(0, -ornament.size);
-                            context.lineTo(ornament.size * .22, -ornament.size * .22);
-                            context.lineTo(ornament.size, 0);
-                            context.lineTo(ornament.size * .22, ornament.size * .22);
-                            context.lineTo(0, ornament.size);
-                            context.lineTo(-ornament.size * .22, ornament.size * .22);
-                            context.lineTo(-ornament.size, 0);
-                            context.lineTo(-ornament.size * .22, -ornament.size * .22);
-                            context.closePath();
-                        }
-                        context.fill();
-                        context.stroke();
-                        context.restore();
-                    });
-
-                    particles.forEach((particle, index) => {
-                        particle.x += particle.speedX;
-                        particle.y += particle.speedY;
-                        if (particle.x < -10) particle.x = width + 10;
-                        if (particle.x > width + 10) particle.x = -10;
-                        if (particle.y < -10) particle.y = height + 10;
-                        if (particle.y > height + 10) particle.y = -10;
-
-                        const glow = .7 + Math.sin(time * .001 + particle.phase) * .2;
-                        context.beginPath();
-                        context.fillStyle = particle.gold ? `rgba(255, 215, 0, ${glow})` : `rgba(105, 201, 235, ${glow})`;
-                        context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-                        context.fill();
-
-                        if (particle.gold || index % 11 === 0) {
-                            context.save();
-                            context.translate(particle.x, particle.y);
-                            context.rotate(time * .0005 + particle.phase);
-                            context.strokeStyle = particle.gold ? `rgba(255, 231, 112, ${glow * .7})` : `rgba(190, 239, 255, ${glow * .55})`;
-                            context.lineWidth = .8;
-                            context.beginPath();
-                            context.moveTo(-5, 0);
-                            context.lineTo(5, 0);
-                            context.moveTo(0, -5);
-                            context.lineTo(0, 5);
-                            context.stroke();
-                            context.restore();
-                        }
-
-                        particles.slice(index + 1).forEach(other => {
-                            const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
-                            if (distance < 135) {
-                                context.beginPath();
-                                context.strokeStyle = `rgba(191, 233, 250, ${.17 * (1 - distance / 135)})`;
-                                context.moveTo(particle.x, particle.y);
-                                context.lineTo(other.x, other.y);
-                                context.stroke();
-                            }
-                        });
-                    });
-
-                    animationFrame = window.requestAnimationFrame(drawAmbient);
-                };
-
-                resizeAmbient();
-                window.addEventListener('resize', resizeAmbient, { passive: true });
-                animationFrame = window.requestAnimationFrame(drawAmbient);
-                window.addEventListener('pagehide', () => window.cancelAnimationFrame(animationFrame), { once: true });
-            }
-
             const registrationResultModal = document.getElementById('registrationResultModal');
             if (registrationResultModal) {
                 window.setTimeout(() => bootstrap.Modal.getOrCreateInstance(registrationResultModal).show(), 250);

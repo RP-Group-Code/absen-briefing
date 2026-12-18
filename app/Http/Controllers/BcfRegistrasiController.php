@@ -124,7 +124,7 @@ class BcfRegistrasiController extends Controller
                 $team = $this->nextTeam($capacities);
             }
             if (!$team) {
-                throw ValidationException::withMessages(['nama' => 'Kuota seluruh team BCF sudah penuh.']);
+                throw ValidationException::withMessages(['nama' => 'Kuota seluruh team HUT ke-131 BRI sudah penuh.']);
             }
 
             $nourut = (BcfRegistrasi::max('nourut') ?? 0) + 1;
@@ -291,7 +291,7 @@ class BcfRegistrasiController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $filename = 'bcf-registrasi-' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+        $filename = 'hut-bri-131-registrasi-' . now()->format('Y-m-d_H-i-s') . '.xlsx';
 
         return Excel::download(new BcfRegistrasiExport($search), $filename);
     }
@@ -370,7 +370,7 @@ class BcfRegistrasiController extends Controller
             $bcf->update($validated);
         });
 
-        Alert::success('Berhasil Diperbarui', 'Data registrasi BCF berhasil diperbarui.');
+        Alert::success('Berhasil Diperbarui', 'Data registrasi HUT ke-131 BRI berhasil diperbarui.');
 
         return redirect()->route('bcf.registrasi.admin');
     }
@@ -380,7 +380,7 @@ class BcfRegistrasiController extends Controller
         $bcf = BcfRegistrasi::findOrFail($id);
         $bcf->delete();
 
-        Alert::success('Berhasil Dihapus', 'Data registrasi BCF berhasil dihapus.');
+        Alert::success('Berhasil Dihapus', 'Data registrasi HUT ke-131 BRI berhasil dihapus.');
 
         return redirect()->route('bcf.registrasi.admin');
     }

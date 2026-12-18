@@ -97,12 +97,16 @@
         border-color: var(--card-border);
     }
 
-    /* BCF card */
     .portal-card.card-bcf {
-        --card-glow: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(168,85,247,0.12));
-        --card-shadow: 0 0 40px rgba(99,102,241,0.25);
-        --card-border: rgba(99,102,241,0.5);
+        --card-glow: linear-gradient(135deg, transparent, #0957c30c);
+        --card-shadow: 0 10px 30px #0957c32b;
+        --card-border: #0957c3;
+        background: white;
+        border-bottom: 4px solid #ed3349;
     }
+    .card-bcf .portal-card-title, .card-bcf:hover .portal-card-arrow,
+    .card-bcf .portal-card-arrow { color: #0957c3; }
+    .card-bcf .portal-card-desc { color: #465c78; }
 
     /* Briefing card */
     .portal-card.card-briefing {
@@ -138,10 +142,7 @@
         flex-shrink: 0;
     }
 
-    .card-bcf .portal-card-icon {
-        background: linear-gradient(135deg, rgba(99,102,241,0.8), rgba(168,85,247,0.8));
-        box-shadow: 0 8px 24px rgba(99,102,241,0.4);
-    }
+    .card-bcf .portal-card-icon { width: 94px; height: 94px; }
 
     .card-briefing .portal-card-icon {
         background: linear-gradient(135deg, rgba(16,185,129,0.8), rgba(20,184,166,0.8));
@@ -257,15 +258,13 @@
             </span>
         </a>
 
-        {{-- SISTEM BCF 2026 --}}
-        <a href="{{ route('portal.bcf') }}" class="portal-card card-bcf" target="__blank">
-            <div class="portal-card-icon">
-                <i class="bi bi-file-earmark-text-fill"></i>
-            </div>
+        {{-- HUT ke-131 BRI --}}
+        <a href="{{ route('portal.bcf') }}" class="portal-card card-bcf" target="_blank">
+            <img class="portal-card-icon" src="{{ asset('images/bri-131.svg') }}" alt="">
             <div>
-                <div class="portal-card-title">SISTEM BCF 2026</div>
+                <div class="portal-card-title">HUT ke-131 BRI</div>
                 <div class="portal-card-desc mt-1">
-                    Kelola registrasi BCF, admin,<br>dan undian doorprize
+                    Registrasi peserta, kehadiran,<br>dan undian hadiah
                 </div>
             </div>
             <span class="portal-card-arrow">

@@ -29,7 +29,7 @@
     </div>
     @elseif($mode === 'bcf')
     <div class="nav-label" style="padding:.5rem 1.5rem .25rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(99,102,241,.8);font-weight:700;">
-        ● SISTEM BCF 2026
+        ● HUT ke-131 BRI
     </div>
     @elseif($mode === 'eyeforce')
     <div class="nav-label" style="padding:.5rem 1.5rem .25rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(56,189,248,.9);font-weight:700;">
@@ -162,7 +162,7 @@
                 aria-expanded="{{ request()->routeIs('bcf.*') || $mode === 'bcf' ? 'true' : 'false' }}">
                 <span class="d-flex align-items-center gap-2">
                     <i class="bi bi-file-earmark-text"></i>
-                    <span class="nav-label">BCF</span>
+                    <span class="nav-label">HUT ke-131 BRI</span>
                 </span>
                 <i class="bi bi-chevron-down nav-label" style="font-size:.7rem;transition:transform .2s" id="chevronBCF"></i>
             </a>
@@ -173,7 +173,7 @@
                             class="nav-link {{ request()->routeIs('bcf.registrasi.index') ? 'active' : '' }}"
                             style="padding:.55rem 1rem;font-size:.85rem" target="_blank">
                             <i class="bi bi-file-earmark-text" style="font-size:.9rem"></i>
-                            <span class="nav-label">BCF Registrasi</span>
+                            <span class="nav-label">Registrasi</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -181,7 +181,7 @@
                             class="nav-link {{ request()->routeIs('bcf.registrasi.admin') ? 'active' : '' }}"
                             style="padding:.55rem 1rem;font-size:.85rem" target="_blank">
                             <i class="bi bi-person-badge" style="font-size:.9rem"></i>
-                            <span class="nav-label">BCF Admin</span>
+                            <span class="nav-label">Admin</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -189,7 +189,7 @@
                             class="nav-link {{ request()->routeIs('bcf.undian.*') ? 'active' : '' }}"
                             style="padding:.55rem 1rem;font-size:.85rem" target="_blank">
                             <i class="bi bi-gift" style="font-size:.9rem"></i>
-                            <span class="nav-label">BCF Undian</span>
+                            <span class="nav-label">Undian</span>
                         </a>
                     </li>
                 </ul>

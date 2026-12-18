@@ -704,7 +704,7 @@ class BcfUndianController extends Controller
     {
         return Excel::download(
             new BcfUndianRekapExport(),
-            'bcf-undian-rekap-' . now()->format('Y-m-d_H-i-s') . '.xlsx'
+            'hut-bri-131-undian-rekap-' . now()->format('Y-m-d_H-i-s') . '.xlsx'
         );
     }
 

@@ -1,7 +1,7 @@
-@extends('layouts.app-public')
+@extends('layouts.hut')
 
-@section('title', 'Undian BCF Live')
-@section('description', 'Laman live undian BCF BO Sriwijaya.')
+@section('title', 'Undian HUT ke-131 BRI Live')
+@section('description', 'Laman live undian HUT ke-131 BRI BO Sriwijaya.')
 
 @push('styles')
     <style>
@@ -9,13 +9,13 @@
             --live-bg: #0a4ead;
             --live-bg-soft: #083b82;
             --live-panel: rgba(10, 78, 173, 0.86);
-            --live-line: rgba(255, 208, 0, 0.18);
-            --live-gold: #ffd31c;
-            --live-gold-soft: #ffb000;
+            --live-line: rgba(255, 255, 255, 0.18);
+            --live-highlight: #ffffff;
+            --live-highlight-soft: #dbeaff;
             --live-cyan: #27e0ff;
             --live-pink: #ff4a72;
             --live-text: #f7f7f9;
-            --live-muted: rgba(247, 247, 249, 0.58);
+            --live-muted: rgba(247, 247, 249, 0.8);
         }
 
         /* Nonaktifkan efek blur SweetAlert2 pada halaman */
@@ -29,17 +29,7 @@
             filter: none !important;
         }
 
-        body {
-            margin: 0;
-            background:
-                linear-gradient(rgba(255, 211, 28, 0.06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 211, 28, 0.06) 1px, transparent 1px),
-                radial-gradient(circle at top center, rgba(255, 211, 28, 0.18), transparent 28%),
-                radial-gradient(circle at 70% 72%, rgba(10, 78, 173, 0.22), transparent 30%),
-                linear-gradient(180deg, var(--live-bg) 0%, var(--live-bg-soft) 100%) !important;
-            background-size: 102px 102px, 102px 102px, auto, auto, auto;
-            color: var(--live-text);
-        }
+        body { background: var(--paper); color: var(--live-text); }
 
         .live-shell {
             min-height: 100vh;
@@ -47,19 +37,16 @@
             margin: 0 auto;
             padding: 16px 18px 28px;
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 18px;
         }
 
         .live-stage {
             position: relative;
-            min-height: 980px;
-            border: 1px solid rgba(255, 211, 28, 0.08);
-            border-radius: 28px;
-            padding: 22px 28px 28px;
-            background:
-                radial-gradient(circle at center, rgba(255, 211, 28, 0.12), transparent 36%),
-                linear-gradient(180deg, rgba(10, 78, 173, 0.88), rgba(6, 40, 100, 0.94));
+            min-width: 0;
+            border-radius: 24px;
+            padding: clamp(14px, 2vw, 28px);
+            background: linear-gradient(135deg, var(--bri), #052d70 80%);
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -68,20 +55,9 @@
         .live-stage.is-celebrating .live-winner-box {
             animation: liveWinnerPulse 1.2s ease-in-out 2;
             box-shadow:
-                0 0 0 1px rgba(255, 211, 28, 0.16),
+                0 0 0 1px rgba(255, 255, 255, 0.16),
                 0 34px 90px rgba(0, 0, 0, 0.34),
-                0 0 48px rgba(255, 211, 28, 0.22);
-        }
-
-        .live-stage::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 20% 16%, rgba(255, 211, 28, 0.14), transparent 22%),
-                radial-gradient(circle at 72% 18%, rgba(255, 211, 28, 0.12), transparent 24%),
-                radial-gradient(circle at 82% 72%, rgba(39, 224, 255, 0.14), transparent 28%);
-            pointer-events: none;
+                0 0 48px rgba(255, 255, 255, 0.22);
         }
 
         .live-confetti-layer {
@@ -119,8 +95,8 @@
             margin-left: -80px;
             margin-top: -80px;
             border-radius: 50%;
-            border: 2px solid rgba(255, 211, 28, 0.5);
-            box-shadow: 0 0 42px rgba(255, 211, 28, 0.18);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 42px rgba(255, 255, 255, 0.18);
             animation: liveCelebrateRing 920ms ease-out forwards;
             pointer-events: none;
             z-index: 3;
@@ -158,67 +134,29 @@
         }
 
         .live-link.primary {
-            border-color: rgba(255, 211, 28, 0.26);
-            background: rgba(255, 211, 28, 0.12);
-            color: var(--live-gold);
+            border-color: rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--live-highlight);
         }
 
-        .live-copy {
-            color: rgba(255, 255, 255, 0.2);
-            font-size: .86rem;
-        }
-
+        .live-copy { color: white; font-weight: 600; }
         .live-headline {
-            position: relative;
-            z-index: 2;
-            margin-top: 20px;
-            flex: 1;
-            text-align: center;
-        }
-
-        .live-headline h1 {
-            margin: 0;
-            font-size: clamp(2.3rem, 4.4vw, 4.85rem);
-            line-height: .98;
-            font-weight: 900;
-            letter-spacing: .02em;
-            text-transform: uppercase;
-            color: var(--live-gold);
-            text-shadow: 0 0 30px rgba(255, 211, 28, 0.22);
-            white-space: nowrap;
-        }
-
-        .live-subtitle {
-            margin-top: 12px;
-            display: inline-flex;
-            align-items: center;
+            display: flex;
             justify-content: center;
-            gap: 12px;
-            color: var(--live-cyan);
-            font-size: .88rem;
-            letter-spacing: .26em;
-            text-transform: uppercase;
-            white-space: nowrap;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
         }
-
+        .live-headline h1 {
+            font-size: clamp(1.5rem, 3.6vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin: 0;
+        }
         .live-brand-logo {
-            margin: 18px auto 0;
-            width: min(100%, 250px);
-            display: block;
-            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
-        }
-
-        .live-watermark {
-            position: absolute;
-            left: 44%;
-            bottom: 17%;
-            transform: rotate(-20deg);
-            color: rgba(255, 211, 28, 0.16);
-            font-size: clamp(2rem, 4vw, 4.2rem);
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            pointer-events: none;
-            z-index: 1;
+            width: clamp(86px, 9vw, 140px);
+            background: white;
+            border-radius: 18px;
         }
 
         .live-winner-box {
@@ -228,9 +166,10 @@
             margin: 34px auto 0;
             z-index: 2;
             border-radius: 34px;
-            border: 2px solid rgba(255, 211, 28, 0.28);
-            background: linear-gradient(180deg, rgba(10, 78, 173, 0.9), rgba(5, 31, 78, 0.95));
-            box-shadow: 0 34px 90px rgba(0, 0, 0, 0.34);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            background: linear-gradient(115deg, #073e91, #0957c3);
+            box-shadow: 0 12px 30px #00235840;
+            border-top: 5px solid #ed3349;
             padding: 34px 30px 28px;
             text-align: center;
         }
@@ -257,12 +196,12 @@
             border: 0;
             background: transparent;
             box-shadow: none;
-            color: var(--live-gold);
+            color: var(--live-highlight);
             font-size: clamp(2.6rem, 5vw, 4.9rem);
             font-weight: 900;
             letter-spacing: .12em;
             line-height: .92;
-            text-shadow: 0 0 30px rgba(255, 211, 28, 0.28);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.28);
         }
 
         .live-winner-box.is-grandprize .live-winner-badge i {
@@ -276,8 +215,8 @@
         }
 
         .live-winner-box.is-grandprize-drawing {
-            border-color: rgba(255, 211, 28, 0.9);
-            box-shadow: 0 0 30px rgba(255, 211, 28, 0.38), 0 34px 90px rgba(0, 0, 0, 0.34);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.38), 0 34px 90px rgba(0, 0, 0, 0.34);
             animation: live-grandprize-pulse 1.1s ease-in-out infinite;
         }
 
@@ -297,8 +236,8 @@
             gap: 10px;
             padding: 10px 16px;
             border-radius: 999px;
-            background: rgba(255, 211, 28, 0.08);
-            border: 1px solid rgba(255, 211, 28, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             color: rgba(255, 255, 255, 0.82);
             font-size: .88rem;
             letter-spacing: .16em;
@@ -322,12 +261,12 @@
 
         .live-winner-prize {
             margin-top: 4px;
-            color: var(--live-gold);
+            color: var(--live-highlight);
             font-size: clamp(1.1rem, 2vw, 1.7rem);
             font-weight: 900;
             letter-spacing: .04em;
             text-transform: uppercase;
-            text-shadow: 0 0 22px rgba(255, 211, 28, 0.24);
+            text-shadow: 0 0 22px rgba(255, 255, 255, 0.24);
         }
 
         .live-winner-meta {
@@ -387,13 +326,13 @@
             width: min(100%, 1320px);
             padding: 34px;
             border-radius: 36px;
-            border: 1px solid rgba(255, 211, 28, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             background:
-                radial-gradient(circle at top center, rgba(255, 211, 28, 0.12), transparent 32%),
+                radial-gradient(circle at top center, rgba(255, 255, 255, 0.12), transparent 32%),
                 linear-gradient(180deg, rgba(10, 78, 173, 0.96), rgba(4, 26, 70, 0.98));
             box-shadow:
                 0 30px 120px rgba(0, 0, 0, 0.46),
-                0 0 44px rgba(255, 211, 28, 0.12);
+                0 0 44px rgba(255, 255, 255, 0.12);
         }
 
         .live-modal-close {
@@ -413,11 +352,11 @@
 
         .live-modal-card {
             border-radius: 34px;
-            border: 2px solid rgba(255, 211, 28, 0.26);
+            border: 2px solid rgba(255, 255, 255, 0.26);
             background: linear-gradient(180deg, rgba(10, 78, 173, 0.95), rgba(4, 27, 72, 0.98));
             box-shadow:
                 0 34px 90px rgba(0, 0, 0, 0.34),
-                0 0 50px rgba(255, 211, 28, 0.14);
+                0 0 50px rgba(255, 255, 255, 0.14);
             padding: 46px 40px 38px;
             text-align: center;
         }
@@ -477,12 +416,12 @@
             border: 0;
             background: transparent;
             box-shadow: none;
-            color: var(--live-gold);
+            color: var(--live-highlight);
             font-size: clamp(3.3rem, 6.2vw, 6.6rem);
             font-weight: 900;
             letter-spacing: .12em;
             line-height: .9;
-            text-shadow: 0 0 40px rgba(255, 211, 28, 0.32);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.32);
         }
 
         .live-modal-card.is-grandprize .live-winner-badge i {
@@ -510,11 +449,11 @@
         }
 
         .live-modal-prize {
-            color: var(--live-gold);
+            color: var(--live-highlight);
             font-size: clamp(1.4rem, 2.5vw, 2.4rem);
             font-weight: 900;
             text-transform: uppercase;
-            text-shadow: 0 0 26px rgba(255, 211, 28, 0.24);
+            text-shadow: 0 0 26px rgba(255, 255, 255, 0.24);
         }
 
         .live-modal-meta {
@@ -601,7 +540,7 @@
             font-size: 2rem;
             line-height: 1;
             font-weight: 900;
-            color: var(--live-gold);
+            color: var(--live-highlight);
         }
 
         .live-form {
@@ -633,17 +572,17 @@
         }
 
         .live-search:focus {
-            box-shadow: 0 0 0 4px rgba(255, 211, 28, 0.1);
-            border-color: rgba(255, 211, 28, 0.24);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.24);
         }
 
         .live-select {
             width: 100%;
             min-height: 76px;
             border-radius: 22px;
-            border: 1px solid rgba(255, 211, 28, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             background: rgba(255, 255, 255, 0.06);
-            color: var(--live-gold);
+            color: var(--live-highlight);
             font-size: 1.1rem;
             font-weight: 800;
             padding: 0 22px;
@@ -651,7 +590,7 @@
         }
 
         .live-select:focus {
-            box-shadow: 0 0 0 5px rgba(255, 211, 28, 0.12);
+            box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
         }
 
         .live-buttons {
@@ -677,13 +616,13 @@
         }
 
         .live-btn-start {
-            background: linear-gradient(135deg, #24b9f1 0%, #0f7be7 54%, #0a4ead 100%);
+            background: var(--bri);
             color: #fff;
             box-shadow: 0 18px 36px rgba(10, 78, 173, 0.3);
         }
 
         .live-btn-stop {
-            background: linear-gradient(135deg, #943755 0%, #a43c65 55%, #b13f72 100%);
+            background: var(--red);
             color: #fff;
             box-shadow: 0 18px 36px rgba(177, 63, 114, 0.24);
         }
@@ -768,7 +707,7 @@
             padding: 0 20px;
             border-radius: 18px;
             border: 1px solid rgba(39, 210, 246, 0.2);
-            background: linear-gradient(135deg, #24b9f1 0%, #0f7be7 54%, #0a4ead 100%);
+            background: var(--bri);
             color: #fff;
             font-size: .94rem;
             font-weight: 900;
@@ -860,7 +799,7 @@
             width: 90px;
             white-space: nowrap;
             font-weight: 900;
-            color: var(--live-gold);
+            color: var(--live-highlight);
         }
 
         .live-table-name {
@@ -906,7 +845,7 @@
         }
 
         .live-table-pagination button.is-active {
-            background: linear-gradient(135deg, #24b9f1 0%, #0f7be7 54%, #0a4ead 100%);
+            background: var(--bri);
             border-color: transparent;
             color: #fff;
         }
@@ -918,7 +857,7 @@
         }
 
         .live-clock {
-            color: rgba(255, 211, 28, 0.42);
+            color: rgba(255, 255, 255, 0.8);
             font-size: .92rem;
             letter-spacing: .08em;
         }
@@ -980,14 +919,17 @@
                 margin-top: 28px;
             }
 
-            .live-watermark {
-                bottom: 25%;
-                left: 24%;
-            }
-
             .live-table {
                 min-width: 0;
             }
+        }
+
+        @media (max-width: 600px) {
+            .live-shell { padding: 0; }
+            .live-stage { border-radius: 0; }
+            .live-link { font-size: .8rem; padding: 10px; }
+            .live-winner-box, .live-panel { padding: 18px 12px; }
+            .live-winner-name, .live-modal-name { overflow-wrap: anywhere; }
         }
 
         @media (max-width: 960px) {
@@ -1004,7 +946,7 @@
             .live-stats,
             .live-buttons,
             .live-filter-row {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .live-table-toolbar,
@@ -1018,10 +960,6 @@
 
             .live-table {
                 min-width: 640px;
-            }
-
-            .live-watermark {
-                display: none;
             }
 
             .live-modal {
@@ -1053,7 +991,7 @@
         $isGrandPrizeWinner = in_array($normalizedSingleWinnerKategori, ['hadiah besar', 'grand prize', 'grandprize'], true);
         $displayWinnerName = $isBatchWinner
             ? 'Undian ' . $batchWinnerKategori
-            : ($winner['peserta'] ?? $recentWinner?->peserta?->nama ?? '???');
+            : ($winner['peserta'] ?? $recentWinner?->peserta?->nama ?? 'Menunggu undian');
         $displayWinnerPn = $isBatchWinner
             ? ($winnerBatchItems->count() . ' pemenang terpilih')
             : ($winner['pn'] ?? $recentWinner?->peserta?->pn ?? 'Peserta siap diundi');
@@ -1075,6 +1013,9 @@
         $displayWinnerMeta = $isBatchWinner
             ? ('Undian #' . ($winner['undian_ke_mulai'] ?? '-') . ' sampai #' . ($winner['undian_ke_selesai'] ?? '-') . ' | Tutup modal untuk lanjut undian berikutnya')
             : (($displayWinnerPn ?: 'Peserta siap diundi') . ' | ' . ($displayWinnerJabatan ?: 'Jabatan belum diisi') . ' | ' . ($displayWinnerUnitKerja ?: 'Unit kerja belum diisi'));
+        if (!$isBatchWinner && !$displayWinnerRound) {
+            $displayWinnerMeta = '';
+        }
         $shouldCelebrate = (bool) session()->has('undian_winner');
         $hadiahCategories = $hadiahTersedia
             ->pluck('kategori')
@@ -1138,19 +1079,17 @@
                     <a class="live-link primary" href="{{ route('bcf.undian.index') }}"><i class="fa-solid fa-table-columns"></i> Dashboard Undian</a>
                     <a class="live-link" href="{{ route('bcf.registrasi.admin') }}"><i class="fa-solid fa-shield-halved"></i> Portal Admin</a>
                 </div>
-                <div class="live-copy">&copy; {{ now()->year }} Undian BCF BO Sriwijaya</div>
+                <div class="live-copy">BO Palembang Sriwijaya</div>
             </div>
 
             <div class="live-headline">
-                <h1>Undian BCF BO Sriwijaya</h1>
-                <img class="live-brand-logo" src="{{ asset('images/bcf-logo2.png') }}" alt="Logo BCF BO Sriwijaya">
+                <img class="live-brand-logo" src="{{ asset('images/bri-131.svg') }}" alt="Logo HUT ke-131 BRI">
+                <h1>Undian HUT ke-131 BRI</h1>
             </div>
-
-            <div class="live-watermark">BRILIAN CULTURE FEST SYSTEM {{ now()->format('m.d.Y') }}</div>
 
             <div class="live-winner-box {{ $isBatchWinner ? 'is-batch' : '' }} {{ $isGrandPrizeWinner ? 'is-grandprize' : '' }}" id="liveWinnerBox">
                 <div class="live-winner-badge" id="liveWinnerBadge">
-                    <i class="fa-solid fa-sparkles"></i>
+                    <i class="fa-solid fa-star"></i>
                     {{ $displayWinnerBadge }}
                 </div>
                 <div class="live-winner-name" id="liveWinnerName">{{ $displayWinnerName }}</div>
@@ -1193,7 +1132,7 @@
                 <div class="live-panel-top">
                     <div>
                         <h2 class="live-panel-title">Panel Kontrol Undian</h2>
-                        <p class="live-panel-subtitle">Pemenang final tetap ditentukan server dari database agar hasil undian tetap valid.</p>
+                        <p class="live-panel-subtitle">Pilih hadiah atau kategori, lalu mulai undian.</p>
                     </div>
                     <div class="live-clock" id="liveClock">{{ now()->format('d M Y H:i:s') }}</div>
                 </div>
@@ -1289,7 +1228,7 @@
         <div class="live-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="liveWinnerModalTitle">
             <button class="live-modal-close" type="button" id="liveWinnerModalClose" aria-label="Tutup pop up hasil undian" style="display: none;">&times;</button>
             <div class="live-modal-card {{ $isBatchWinner ? 'is-batch' : '' }} {{ $isGrandPrizeWinner ? 'is-grandprize' : '' }}" id="liveWinnerModalCard">
-                <img class="live-brand-logo" src="{{ asset('images/bcf-logo2.png') }}" alt="Logo BCF BO Sriwijaya">
+                <img class="live-brand-logo" src="{{ asset('images/bri-131.svg') }}" alt="Logo HUT ke-131 BRI BO Sriwijaya">
                 @if (! $isBatchWinner)
                     <div class="live-winner-badge" id="liveWinnerModalTitle">
                         <i class="fa-solid fa-crown"></i>
@@ -1534,7 +1473,7 @@
 
             const resetWinnerDisplay = () => {
                 if (winnerBadge) {
-                    winnerBadge.innerHTML = '<i class="fa-solid fa-sparkles"></i> Siap Diundi';
+                    winnerBadge.innerHTML = '<i class="fa-solid fa-star"></i> Siap Diundi';
                 }
 
                 winnerBox?.classList.remove('is-batch');
@@ -1543,17 +1482,17 @@
                 winnerModalCard?.classList.remove('is-grandprize');
                 batchResults?.classList.remove('is-visible');
                 modalBatchResults?.classList.remove('is-visible');
-                winnerName.textContent = '???';
+                winnerName.textContent = 'Menunggu undian';
                 winnerPrize.textContent = 'Silakan pilih hadiah';
-                winnerMeta.textContent = 'Peserta siap diundi';
+                winnerMeta.textContent = '';
                 if (winnerModalName) {
-                    winnerModalName.textContent = '???';
+                    winnerModalName.textContent = 'Menunggu undian';
                 }
                 if (winnerModalPrize) {
                     winnerModalPrize.textContent = 'Silakan pilih hadiah';
                 }
                 if (winnerModalMeta) {
-                    winnerModalMeta.textContent = 'Peserta siap diundi';
+                    winnerModalMeta.textContent = '';
                 }
             };
 
@@ -1703,7 +1642,7 @@
                 liveStage.classList.add('is-celebrating');
                 confettiLayer.innerHTML = '';
 
-                const palette = ['#ffd31c', '#27d2f6', '#ff5f86', '#ffffff', '#7d5cff', '#4ef0b7'];
+                const palette = ['#ed3349', '#0957c3', '#ffffff', '#ef484a', '#c0dbff'];
                 const pieceCount = 120;
 
                 for (let index = 0; index < pieceCount; index += 1) {

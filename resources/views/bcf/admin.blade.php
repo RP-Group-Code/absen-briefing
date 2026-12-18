@@ -1,7 +1,7 @@
-@extends('layouts.app-public')
+@extends('layouts.hut')
 
-@section('title', 'Portal Admin BCF')
-@section('description', 'Portal admin untuk mengelola registrasi peserta BCF.')
+@section('title', 'Portal Admin HUT ke-131 BRI')
+@section('description', 'Portal admin untuk mengelola registrasi peserta HUT ke-131 BRI.')
 
 @php
     $colorHexMap = [
@@ -19,18 +19,12 @@
 
 @push('styles')
     <style>
-        :root { --admin-blue: #075bc7; --admin-deep: #064497; --admin-ink: #14233b; --admin-muted: #718098; --admin-bg: #f3f7fc; }
+        :root { --admin-blue: var(--bri); --admin-deep: #064497; --admin-ink: #14233b; --admin-muted: var(--muted); --admin-bg: #f3f7fc; }
         body { background: var(--admin-bg) !important; color: var(--admin-ink); padding-bottom: 0 !important; }
         body::before, body::after { display: none !important; }
         .admin-page { min-height: 100svh; padding: 32px 16px 70px; }
         .admin-shell { width: min(1120px, 100%); margin: 0 auto; }
-        .admin-head, .admin-card { background: #fff; border: 1px solid #dfe8f2; border-radius: 18px; box-shadow: 0 12px 30px rgba(18, 59, 108, .07); }
-        .admin-head { border-top: 5px solid var(--admin-blue); padding: 26px 30px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-        .admin-eyebrow { color: var(--admin-blue); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-        .admin-head h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; }
-        .admin-head p { margin: 0; color: var(--admin-muted); }
-        .admin-back { border: 1px solid #d7e2ee; border-radius: 9px; color: var(--admin-deep); font-size: .8rem; font-weight: 800; padding: 10px 13px; text-decoration: none; white-space: nowrap; }
-        .admin-back:hover { background: #edf8fd; }
+        .admin-card { background: #fff; border: 1px solid #dfe8f2; border-radius: 18px; box-shadow: 0 12px 30px rgba(18, 59, 108, .07); }
         .admin-section-title { margin: 30px 0 13px; font-size: 1.1rem; font-weight: 800; }
         .admin-teams { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .admin-team { background: #fff; border: 1px solid #dfe8f2; border-radius: 13px; padding: 15px; }
@@ -44,7 +38,7 @@
         .admin-team-count strong { color: var(--admin-blue); font-size: 1.35rem; }
         .admin-team-count span { color: var(--admin-muted); font-size: .74rem; }
         .admin-progress { height: 6px; margin-top: 10px; overflow: hidden; border-radius: 99px; background: #e9f0f7; }
-        .admin-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--admin-blue), #55c7ed); }
+        .admin-progress span { display: block; height: 100%; border-radius: inherit; background: var(--admin-blue); }
         .admin-card { overflow: hidden; margin-top: 30px; }
         .admin-card.is-loading { opacity: .55; transition: opacity .2s ease; pointer-events: none; }
         .admin-card-head { padding: 22px 25px 16px; }
@@ -92,9 +86,6 @@
         .admin-pagination .page-item.disabled .page-link { color: #a4afbd; }
         @media (max-width: 700px) {
             .admin-page { padding: 18px 10px 45px; }
-            .admin-head { align-items: flex-start; flex-direction: column; padding: 20px; }
-            .admin-head p { font-size: .78rem; }
-            .admin-back { font-size: .72rem; padding: 8px 10px; }
             .admin-teams { grid-template-columns: repeat(2, 1fr); gap: 8px; }
             .admin-team { padding: 11px; }
             .admin-team-name { font-size: .78rem; }
@@ -120,16 +111,13 @@
 @section('content')
     <main class="admin-page">
         <div class="admin-shell">
-            <header class="admin-head">
-                <div><div class="admin-eyebrow">BCF 2026 · Restricted Access</div><h1>Portal Admin Registrasi</h1><p>Kelola peserta, team, warna, dan kapasitas registrasi.</p></div>
-                <a href="{{ route('bcf.registrasi.index') }}" class="admin-back"><i class="fa-solid fa-arrow-left me-2"></i>Kembali ke Form</a>
-            </header>
+            @include('bcf.header', ['heading' => 'Peserta HUT ke-131 BRI'])
 
             @if ($errors->any())
                 <div class="alert alert-danger border-0 shadow-sm mt-4 mb-0"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
             @endif
 
-            <h2 class="admin-section-title">Kuota Team &amp; Warna</h2>
+            <h2 class="admin-section-title">Kuota Tim &amp; Warna</h2>
             <div class="admin-teams">
                 @foreach ($teamSummary as $team)
                     @php $percentage = min(100, ($team['used'] / $team['capacity']) * 100); @endphp
@@ -138,7 +126,7 @@
             </div>
 
             <section id="daftar-peserta-admin" class="admin-card">
-                <div class="admin-card-head"><h2>Daftar Peserta</h2><p>Perubahan team otomatis memperbarui hitungan kuota di atas.</p></div>
+                <div class="admin-card-head"><h2>Daftar Peserta</h2><p>Centang nama peserta untuk mencatat kehadiran.</p></div>
                 <div class="admin-list-meta">
                     <span>Menampilkan {{ $registrasi->firstItem() ?? 0 }}-{{ $registrasi->lastItem() ?? 0 }} dari {{ $registrasi->total() }} peserta</span>
                     <form method="GET" action="{{ route('bcf.registrasi.admin') }}" class="admin-per-page">

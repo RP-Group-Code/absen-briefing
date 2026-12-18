@@ -1,0 +1,81 @@
+.undi-shell {
+    --undi-navy: var(--ink);
+    --undi-muted: var(--muted);
+    width: min(1320px, 100% - 32px);
+    margin: 24px auto 60px;
+}
+.undi-grid, .undi-content, .undi-stack, .undi-form-grid {
+    display: grid;
+    align-items: start;
+    gap: 18px;
+}
+.undi-grid { grid-template-columns: repeat(5, minmax(0,1fr)); align-items: stretch; }
+.undi-stat, .undi-card, .undi-reset-panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(16px, 1.7vw, 24px);
+    min-width: 0;
+}
+.undi-stat i { float: right; color: var(--bri); background: #edf4ff; border-radius: 12px; padding: 12px; }
+.undi-stat:last-child i { color: var(--red); background: #fff0f1; }
+.undi-stat small, .undi-help, .undi-card-head p { color: var(--muted); font-size: .875rem; }
+.undi-stat strong { display: block; font-size: 2rem; line-height: 1.15; margin-top: 6px; }
+.undi-nav, .undi-actions, .undi-reset-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.undi-nav { margin: 16px 0; }
+.undi-nav a { background: white; border: 1px solid var(--line); }
+.undi-content { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.undi-stack, .undi-form-grid > *, .undi-card-body { min-width: 0; }
+.undi-section { scroll-margin-top: 16px; }
+.undi-card-head h2 { font-size: 1.35rem; font-weight: 700; }
+.undi-card-head p { margin-bottom: 20px; }
+.undi-winner-stage {
+    background: linear-gradient(117deg, #053886, var(--bri) 85%, #ed3349 85%, var(--red));
+    border-radius: 16px;
+    padding: 24px 20% 24px 24px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+.undi-winner-name { font-weight: 700; font-size: 1.55rem; margin: 6px 0; }
+.undi-badge { font-size: .8rem; display: inline-block; padding: 5px 10px; background: #ffffff20; border-radius: 8px; }
+.undi-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.undi-form-grid .full { grid-column: 1 / -1; }
+.undi-label { font-size: .88rem; font-weight: 600; margin-bottom: 6px; }
+.undi-input, .undi-select, .undi-textarea, #manual-undian .select2-selection {
+    border: 1px solid #cbd9ed;
+    border-radius: 9px;
+    width: 100%;
+    background: white;
+    color: var(--ink);
+    font-size: .94rem;
+    padding: 10px 12px;
+    min-height: 44px;
+}
+#manual-undian .select2-selection { padding: 7px; }
+#manual-undian .select2-selection__arrow { height: 44px; }
+.undi-actions { margin-top: 16px; }
+.undi-input::file-selector-button { border: 0; border-radius: 5px; color: var(--bri); background: #edf4ff; padding: 4px 10px; }
+.undi-card form + form { padding-top: 16px; border-top: 1px solid var(--line); }
+.undi-help { margin: 10px 0 0; overflow-wrap: anywhere; }
+.undi-table-wrap, .undi-pagination { overflow-x: auto; }
+.undi-table { width: 100%; font-size: .86rem; }
+.undi-table td, .undi-table th { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.undi-table th { color: var(--muted); background: var(--paper); white-space: nowrap; }
+.undi-table td[colspan] { text-align: center; color: var(--muted); padding: 24px; }
+.undi-pagination { margin-top: 14px; }
+.undi-reset-panel { margin-top: 22px; color: var(--red); }
+.undi-reset-panel p { color: var(--muted); margin-top: 12px; }
+.undi-reset-btn, .btn-rem-row { color: var(--red); background: #fff0f1; }
+.undi-reset-btn:hover, .undi-reset-btn.is-hard { background: var(--red); color: white; }
+@media (max-width: 1050px) {
+    .undi-content { grid-template-columns: minmax(0, 1fr); }
+    .undi-grid { gap: 8px; }
+    .undi-stat i { display: none; }
+}
+@media (max-width: 760px) {
+    .undi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .undi-stat:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+    .undi-stat strong { font-size: 1.5rem; }
+    .undi-nav a { padding: 9px; font-size: .82rem; }
+    .undi-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
