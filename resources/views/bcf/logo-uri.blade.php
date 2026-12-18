@@ -1,1 +1,1 @@
-data:image/svg+xml;base64,{{ base64_encode(file_get_contents(resource_path('images/bri-131.svg'))) }}
+data:image/png;base64,{{ base64_encode(file_get_contents(resource_path('images/bri-131.png'))) }}

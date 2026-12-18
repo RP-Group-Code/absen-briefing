@@ -677,6 +677,7 @@ class BcfUndianController extends Controller
 
                 return;
             }
+            
 
             if ($validated['action'] === 'wipe') {
                 // Pemenang terkait juga dihapus agar relasi hadiah tetap konsisten.

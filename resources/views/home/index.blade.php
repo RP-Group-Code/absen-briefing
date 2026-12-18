@@ -142,7 +142,7 @@
         flex-shrink: 0;
     }
 
-    .card-bcf .portal-card-icon { width: 94px; height: 94px; }
+    .card-bcf .portal-card-icon { width: 72px; height: 72px; object-fit: contain; align-self: center; }
 
     .card-briefing .portal-card-icon {
         background: linear-gradient(135deg, rgba(16,185,129,0.8), rgba(20,184,166,0.8));

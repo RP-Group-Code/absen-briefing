@@ -5,19 +5,6 @@
 
 @push('styles')
     <style>
-        :root {
-            --live-bg: #0a4ead;
-            --live-bg-soft: #083b82;
-            --live-panel: rgba(10, 78, 173, 0.86);
-            --live-line: rgba(255, 255, 255, 0.18);
-            --live-highlight: #ffffff;
-            --live-highlight-soft: #dbeaff;
-            --live-cyan: #27e0ff;
-            --live-pink: #ff4a72;
-            --live-text: #f7f7f9;
-            --live-muted: rgba(247, 247, 249, 0.8);
-        }
-
         /* Nonaktifkan efek blur SweetAlert2 pada halaman */
         body.swal2-shown:not(.swal2-no-backdrop),
         body.swal2-blur,
@@ -29,7 +16,10 @@
             filter: none !important;
         }
 
-        body { background: var(--paper); color: var(--live-text); }
+        body {
+            background: linear-gradient(135deg, var(--bri), #052d70 80%) fixed;
+            color: var(--ink);
+        }
 
         .live-shell {
             min-height: 100vh;
@@ -46,7 +36,7 @@
             min-width: 0;
             border-radius: 24px;
             padding: clamp(14px, 2vw, 28px);
-            background: linear-gradient(135deg, var(--bri), #052d70 80%);
+            background: #fff;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -54,10 +44,7 @@
 
         .live-stage.is-celebrating .live-winner-box {
             animation: liveWinnerPulse 1.2s ease-in-out 2;
-            box-shadow:
-                0 0 0 1px rgba(255, 255, 255, 0.16),
-                0 34px 90px rgba(0, 0, 0, 0.34),
-                0 0 48px rgba(255, 255, 255, 0.22);
+            box-shadow: 0 0 0 4px #dceaff, 0 12px 32px #0957c325;
         }
 
         .live-confetti-layer {
@@ -122,56 +109,57 @@
         .live-link {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 12px 16px;
-            border-radius: 16px;
-            color: var(--live-text);
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: var(--bri);
+            background: #edf4ff;
             text-decoration: none;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.04);
-            font-weight: 800;
-            letter-spacing: .03em;
+            font-size: .94rem;
+            font-weight: 600;
         }
 
-        .live-link.primary {
-            border-color: rgba(255, 255, 255, 0.26);
-            background: rgba(255, 255, 255, 0.12);
-            color: var(--live-highlight);
-        }
+        .live-link.primary { background: var(--bri); color: white; }
+        .live-link:hover, .live-table-export:hover { background: #073e91; color: white; }
+        .live-copy { color: var(--muted); font-weight: 600; }
 
-        .live-copy { color: white; font-weight: 600; }
         .live-headline {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px;
-            margin-top: 20px;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+            text-align: center;
         }
         .live-headline h1 {
-            font-size: clamp(1.5rem, 3.6vw, 4rem);
+            font-size: clamp(1.4rem, 2.6vw, 2.6rem);
             font-weight: 800;
             letter-spacing: -.03em;
             margin: 0;
         }
         .live-brand-logo {
-            width: clamp(86px, 9vw, 140px);
+            display: block;
+            width: clamp(64px, 6vw, 84px);
+            height: auto;
+            object-fit: contain;
             background: white;
-            border-radius: 18px;
+            border-radius: 12px;
         }
 
         .live-winner-box {
             position: relative;
             z-index: 2;
             width: min(100%, 1120px);
-            margin: 34px auto 0;
-            z-index: 2;
-            border-radius: 34px;
-            border: 2px solid rgba(255, 255, 255, 0.28);
-            background: linear-gradient(115deg, #073e91, #0957c3);
-            box-shadow: 0 12px 30px #00235840;
-            border-top: 5px solid #ed3349;
-            padding: 34px 30px 28px;
+            margin: 22px auto 0;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: #fff;
+            box-shadow: 0 8px 24px #063d8610;
+            border-top: 4px solid #ed3349;
+            padding: 24px;
             text-align: center;
+            overflow-wrap: anywhere;
         }
 
         .live-winner-box.is-batch {
@@ -196,12 +184,11 @@
             border: 0;
             background: transparent;
             box-shadow: none;
-            color: var(--live-highlight);
-            font-size: clamp(2.6rem, 5vw, 4.9rem);
-            font-weight: 900;
+            color: var(--bri);
+            font-size: clamp(1.35rem, 2.4vw, 2.5rem);
+            font-weight: 800;
             letter-spacing: .12em;
             line-height: .92;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0.28);
         }
 
         .live-winner-box.is-grandprize .live-winner-badge i {
@@ -211,12 +198,12 @@
         .live-winner-box.is-grandprize .live-winner-name {
             margin-top: 12px;
             min-height: clamp(3rem, 5vw, 4rem);
-            font-size: clamp(1.8rem, 3vw, 3.25rem);
+            font-size: clamp(1.75rem, 3.6vw, 3.75rem);
         }
 
         .live-winner-box.is-grandprize-drawing {
-            border-color: rgba(255, 255, 255, 0.9);
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.38), 0 34px 90px rgba(0, 0, 0, 0.34);
+            border-color: var(--bri);
+            box-shadow: 0 0 0 5px #e2edff;
             animation: live-grandprize-pulse 1.1s ease-in-out infinite;
         }
 
@@ -234,46 +221,43 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 16px;
+            padding: 7px 14px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: rgba(255, 255, 255, 0.82);
-            font-size: .88rem;
-            letter-spacing: .16em;
+            background: #eaf2ff;
+            color: var(--bri);
+            font-size: .82rem;
+            font-weight: 700;
+            letter-spacing: .08em;
             text-transform: uppercase;
         }
 
         .live-winner-name {
-            margin: 18px 0 8px;
-            min-height: clamp(3.6rem, 6.4vw, 4.8rem);
+            margin: 12px 0 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: clamp(2rem, 4vw, 4rem);
+            font-size: clamp(1.75rem, 3.6vw, 3.75rem);
             line-height: 1;
-            font-weight: 900;
+            font-weight: 800;
             letter-spacing: .03em;
             text-transform: uppercase;
-            text-shadow: 0 0 24px rgba(255, 255, 255, 0.14);
             width: 100%;
         }
 
         .live-winner-prize {
             margin-top: 4px;
-            color: var(--live-highlight);
-            font-size: clamp(1.1rem, 2vw, 1.7rem);
-            font-weight: 900;
+            color: var(--bri);
+            font-size: clamp(1rem, 1.6vw, 1.5rem);
+            font-weight: 800;
             letter-spacing: .04em;
             text-transform: uppercase;
-            text-shadow: 0 0 22px rgba(255, 255, 255, 0.24);
         }
 
         .live-winner-meta {
             margin-top: 10px;
-            color: rgba(255, 255, 255, 0.78);
+            color: var(--muted);
             font-size: 1rem;
-            letter-spacing: .14em;
+            letter-spacing: .04em;
             text-transform: uppercase;
         }
 
@@ -289,7 +273,7 @@
 
         .live-batch-summary {
             margin-bottom: 12px;
-            color: rgba(255, 255, 255, 0.84);
+            color: var(--muted);
             font-weight: 800;
             letter-spacing: .08em;
             text-transform: uppercase;
@@ -324,15 +308,10 @@
         .live-modal-dialog {
             position: relative;
             width: min(100%, 1320px);
-            padding: 34px;
-            border-radius: 36px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background:
-                radial-gradient(circle at top center, rgba(255, 255, 255, 0.12), transparent 32%),
-                linear-gradient(180deg, rgba(10, 78, 173, 0.96), rgba(4, 26, 70, 0.98));
-            box-shadow:
-                0 30px 120px rgba(0, 0, 0, 0.46),
-                0 0 44px rgba(255, 255, 255, 0.12);
+            padding: 10px;
+            border-radius: 28px;
+            background: var(--bri);
+            box-shadow: 0 24px 72px #001d5040;
         }
 
         .live-modal-close {
@@ -343,21 +322,21 @@
             min-height: 52px;
             border-radius: 16px;
             border: 1px solid rgba(147, 198, 255, 0.28);
-            background: rgba(10, 78, 173, 0.42);
-            color: var(--live-text);
+            background: white;
+            color: var(--ink);
             font-size: 1.4rem;
             cursor: pointer;
             box-shadow: 0 12px 28px rgba(10, 78, 173, 0.2);
         }
 
         .live-modal-card {
-            border-radius: 34px;
-            border: 2px solid rgba(255, 255, 255, 0.26);
-            background: linear-gradient(180deg, rgba(10, 78, 173, 0.95), rgba(4, 27, 72, 0.98));
-            box-shadow:
-                0 34px 90px rgba(0, 0, 0, 0.34),
-                0 0 50px rgba(255, 255, 255, 0.14);
-            padding: 46px 40px 38px;
+            border-radius: 20px;
+            background: white;
+            border-top: 4px solid #ed3349;
+            max-height: 85vh;
+            overflow: auto;
+            overflow-wrap: anywhere;
+            padding: 32px;
             text-align: center;
         }
 
@@ -366,15 +345,8 @@
             overflow: auto;
         }
 
-        .live-modal-card.is-batch .live-brand-logo {
-            width: min(100%, 172px);
-            margin: 0 auto 14px;
-        }
-
         .live-modal-card .live-brand-logo {
-            width: min(100%, 168px);
-            margin: 0 auto 18px;
-            filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.24));
+            margin: 0 auto 12px;
         }
 
         .live-modal-card.is-batch .live-modal-name {
@@ -404,7 +376,7 @@
             position: sticky;
             top: 0;
             z-index: 2;
-            background: rgba(10, 78, 173, 0.96);
+            background: #eaf2ff;
             backdrop-filter: blur(8px);
         }
 
@@ -416,12 +388,11 @@
             border: 0;
             background: transparent;
             box-shadow: none;
-            color: var(--live-highlight);
-            font-size: clamp(3.3rem, 6.2vw, 6.6rem);
-            font-weight: 900;
+            color: var(--bri);
+            font-size: clamp(1.4rem, 3vw, 3rem);
+            font-weight: 800;
             letter-spacing: .12em;
             line-height: .9;
-            text-shadow: 0 0 40px rgba(255, 255, 255, 0.32);
         }
 
         .live-modal-card.is-grandprize .live-winner-badge i {
@@ -441,31 +412,29 @@
 
         .live-modal-name {
             margin: 26px 0 12px;
-            font-size: clamp(2.8rem, 6vw, 6.3rem);
+            font-size: clamp(1.9rem, 5vw, 5rem);
             line-height: .96;
-            font-weight: 900;
+            font-weight: 800;
             text-transform: uppercase;
-            text-shadow: 0 0 30px rgba(255, 255, 255, 0.16);
         }
 
         .live-modal-prize {
-            color: var(--live-highlight);
+            color: var(--bri);
             font-size: clamp(1.4rem, 2.5vw, 2.4rem);
-            font-weight: 900;
+            font-weight: 800;
             text-transform: uppercase;
-            text-shadow: 0 0 26px rgba(255, 255, 255, 0.24);
         }
 
         .live-modal-meta {
             margin-top: 18px;
-            color: rgba(255, 255, 255, 0.78);
+            color: var(--muted);
             font-size: 1.08rem;
-            letter-spacing: .16em;
+            letter-spacing: .05em;
             text-transform: uppercase;
         }
 
         .live-modal-actions {
-            margin-top: 28px;
+            margin-top: 20px;
             display: flex;
             justify-content: center;
         }
@@ -478,7 +447,7 @@
             background: linear-gradient(135deg, #1d9cff 0%, #0f6fe0 52%, #0a4ead 100%);
             color: #fff;
             font-size: 1rem;
-            font-weight: 900;
+            font-weight: 800;
             letter-spacing: .12em;
             text-transform: uppercase;
             cursor: pointer;
@@ -486,16 +455,14 @@
         }
 
         .live-panel {
-            border-radius: 28px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: linear-gradient(180deg, rgba(9, 11, 20, 0.92), rgba(22, 7, 34, 0.95));
-            background: linear-gradient(180deg, rgba(7, 44, 111, 0.94), rgba(5, 29, 76, 0.97));
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
-            padding: 28px 28px 32px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            padding: clamp(16px, 2vw, 26px);
             display: flex;
             flex-direction: column;
             gap: 18px;
-            max-width: 1540px;
+            max-width: 1360px;
             width: 100%;
             margin: 22px auto 0;
         }
@@ -503,15 +470,15 @@
         .live-panel-title {
             margin: 0;
             font-size: 1.2rem;
-            font-weight: 900;
-            color: var(--live-text);
+            font-weight: 800;
+            color: var(--ink);
             text-transform: uppercase;
             letter-spacing: .08em;
         }
 
         .live-panel-subtitle {
             margin: 8px 0 0;
-            color: var(--live-muted);
+            color: var(--muted);
         }
 
         .live-stats {
@@ -521,26 +488,27 @@
         }
 
         .live-stat {
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: white;
             padding: 14px 16px;
         }
 
         .live-stat span {
             display: block;
-            color: var(--live-muted);
-            font-size: .72rem;
-            letter-spacing: .16em;
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 600;
+            letter-spacing: .05em;
             text-transform: uppercase;
             margin-bottom: 8px;
         }
 
         .live-stat strong {
-            font-size: 2rem;
+            font-size: clamp(1.45rem, 2vw, 1.9rem);
             line-height: 1;
-            font-weight: 900;
-            color: var(--live-highlight);
+            font-weight: 800;
+            color: var(--bri);
         }
 
         .live-form {
@@ -557,32 +525,33 @@
 
         .live-search {
             width: 100%;
-            min-height: 64px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--live-text);
+            min-height: 48px;
+            border-radius: 12px;
+            border: 1px solid #b8cbe3;
+            background: white;
+            color: var(--ink);
             font-size: 1rem;
             padding: 0 20px;
             outline: none;
         }
 
         .live-search::placeholder {
-            color: rgba(247, 247, 249, 0.44);
+            color: var(--muted);
         }
 
         .live-search:focus {
-            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.24);
+            box-shadow: 0 0 0 3px #0957c322;
+            border-color: var(--bri);
+            border-color: var(--muted);
         }
 
         .live-select {
             width: 100%;
-            min-height: 76px;
-            border-radius: 22px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--live-highlight);
+            min-height: 54px;
+            border-radius: 12px;
+            border: 1px solid #b8cbe3;
+            background: white;
+            color: var(--bri);
             font-size: 1.1rem;
             font-weight: 800;
             padding: 0 22px;
@@ -590,7 +559,8 @@
         }
 
         .live-select:focus {
-            box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px #0957c322;
+            border-color: var(--bri);
         }
 
         .live-buttons {
@@ -600,12 +570,12 @@
         }
 
         .live-btn {
-            min-height: 92px;
+            min-height: 56px;
             border: 0;
-            border-radius: 24px;
+            border-radius: 12px;
             font-size: 1.05rem;
-            font-weight: 900;
-            letter-spacing: .14em;
+            font-weight: 800;
+            letter-spacing: .04em;
             text-transform: uppercase;
             cursor: pointer;
             transition: transform .18s ease, opacity .18s ease;
@@ -618,25 +588,25 @@
         .live-btn-start {
             background: var(--bri);
             color: #fff;
-            box-shadow: 0 18px 36px rgba(10, 78, 173, 0.3);
+            box-shadow: 0 4px 10px #10345614;
         }
 
         .live-btn-stop {
             background: var(--red);
             color: #fff;
-            box-shadow: 0 18px 36px rgba(177, 63, 114, 0.24);
+            box-shadow: 0 4px 10px #10345614;
         }
 
         .live-btn-approve {
             background: linear-gradient(135deg, #42c76a 0%, #28a745 54%, #1e7e34 100%);
             color: #fff;
-            box-shadow: 0 18px 36px rgba(40, 167, 69, 0.24);
+            box-shadow: 0 4px 10px #10345614;
         }
 
         .live-btn-reject {
             background: linear-gradient(135deg, #f75d6c 0%, #dc3545 55%, #b21f2d 100%);
             color: #fff;
-            box-shadow: 0 18px 36px rgba(220, 53, 69, 0.24);
+            box-shadow: 0 4px 10px #10345614;
         }
 
         .live-toast-compact {
@@ -647,13 +617,10 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38) !important;
         }
 
-        .live-btn-stop.is-disabled {
-            opacity: .5;
-            pointer-events: none;
-        }
-
+        .live-btn-stop.is-disabled,
         .live-btn:disabled {
-            opacity: .5;
+            background: #e0e8f3;
+            color: #536780;
             cursor: not-allowed;
             pointer-events: none;
             transform: none;
@@ -662,21 +629,21 @@
 
         .live-status {
             text-align: center;
-            color: rgba(255, 255, 255, 0.58);
+            color: var(--muted);
             font-size: .98rem;
-            letter-spacing: .18em;
+            letter-spacing: .04em;
             text-transform: uppercase;
         }
 
         .live-status strong {
-            color: var(--live-text);
+            color: var(--ink);
         }
 
         .live-table-wrap {
             margin-top: 10px;
-            border-radius: 22px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: white;
             overflow: auto;
         }
 
@@ -705,62 +672,62 @@
             gap: 10px;
             min-height: 54px;
             padding: 0 20px;
-            border-radius: 18px;
+            border-radius: 12px;
             border: 1px solid rgba(39, 210, 246, 0.2);
             background: var(--bri);
             color: #fff;
             font-size: .94rem;
-            font-weight: 900;
+            font-weight: 800;
             letter-spacing: .08em;
             text-transform: uppercase;
             text-decoration: none;
-            box-shadow: 0 16px 32px rgba(10, 78, 173, 0.28);
+            box-shadow: 0 4px 10px #10345614;
         }
 
         .live-table-search {
             width: min(100%, 420px);
             min-height: 54px;
-            border-radius: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--live-text);
+            border-radius: 12px;
+            border: 1px solid #b8cbe3;
+            background: white;
+            color: var(--ink);
             font-size: .98rem;
             padding: 0 18px;
             outline: none;
         }
 
         .live-table-search::placeholder {
-            color: rgba(247, 247, 249, 0.44);
+            color: var(--muted);
         }
 
         .live-table-search:focus {
-            box-shadow: 0 0 0 4px rgba(39, 210, 246, 0.1);
-            border-color: rgba(39, 210, 246, 0.24);
+            box-shadow: 0 0 0 3px #0957c322;
+            border-color: var(--bri);
         }
 
         .live-table-page-size {
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            color: rgba(255, 255, 255, 0.72);
+            color: var(--muted);
             font-weight: 700;
         }
 
         .live-table-page-size select {
             min-width: 92px;
             min-height: 54px;
-            border-radius: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--live-text);
+            border-radius: 12px;
+            border: 1px solid #b8cbe3;
+            background: white;
+            color: var(--ink);
             font-size: .98rem;
             padding: 0 14px;
             outline: none;
         }
 
         .live-table-page-size select:focus {
-            box-shadow: 0 0 0 4px rgba(39, 210, 246, 0.1);
-            border-color: rgba(39, 210, 246, 0.24);
+            box-shadow: 0 0 0 3px #0957c322;
+            border-color: var(--bri);
         }
 
         .live-table {
@@ -773,21 +740,21 @@
         .live-table td {
             padding: 16px 18px;
             text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid var(--line);
         }
 
         .live-table th {
-            color: rgba(255, 255, 255, 0.58);
+            color: var(--muted);
             font-size: .76rem;
             font-weight: 800;
-            letter-spacing: .18em;
+            letter-spacing: .04em;
             text-transform: uppercase;
-            background: rgba(255, 255, 255, 0.03);
+            background: #eaf2ff;
             white-space: nowrap;
         }
 
         .live-table td {
-            color: var(--live-text);
+            color: var(--ink);
             font-size: .97rem;
         }
 
@@ -798,8 +765,8 @@
         .live-table-rank {
             width: 90px;
             white-space: nowrap;
-            font-weight: 900;
-            color: var(--live-highlight);
+            font-weight: 800;
+            color: var(--bri);
         }
 
         .live-table-name {
@@ -807,7 +774,7 @@
         }
 
         .live-table-subtext {
-            color: var(--live-muted);
+            color: var(--muted);
             font-size: .88rem;
         }
 
@@ -818,7 +785,7 @@
             justify-content: space-between;
             gap: 14px;
             flex-wrap: wrap;
-            color: rgba(255, 255, 255, 0.64);
+            color: var(--muted);
         }
 
         .live-table-pagination {
@@ -832,9 +799,9 @@
             min-width: 44px;
             min-height: 44px;
             border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--live-text);
+            border: 1px solid #b8cbe3;
+            background: white;
+            color: var(--ink);
             font-weight: 800;
             cursor: pointer;
             transition: transform .18s ease, background .18s ease, border-color .18s ease, opacity .18s ease;
@@ -857,7 +824,7 @@
         }
 
         .live-clock {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--muted);
             font-size: .92rem;
             letter-spacing: .08em;
         }
@@ -916,7 +883,7 @@
 
             .live-winner-box {
                 width: 100%;
-                margin-top: 28px;
+                margin-top: 20px;
             }
 
             .live-table {
@@ -925,8 +892,8 @@
         }
 
         @media (max-width: 600px) {
-            .live-shell { padding: 0; }
-            .live-stage { border-radius: 0; }
+            .live-shell { padding: 8px; }
+            .live-stage { border-radius: 16px; padding: 12px; }
             .live-link { font-size: .8rem; padding: 10px; }
             .live-winner-box, .live-panel { padding: 18px 12px; }
             .live-winner-name, .live-modal-name { overflow-wrap: anywhere; }
@@ -943,7 +910,12 @@
                 align-items: flex-start;
             }
 
-            .live-stats,
+            .live-stats { gap: 6px; }
+            .live-stat { padding: 10px 4px; text-align: center; }
+            .live-stat span { font-size: .75rem; letter-spacing: 0; text-transform: none; }
+            .live-topbar { align-items: center; gap: 8px; }
+            .live-links { justify-content: center; gap: 6px; }
+            .live-modal-dialog { padding: 6px; }
             .live-buttons,
             .live-filter-row {
                 grid-template-columns: minmax(0, 1fr);
@@ -966,7 +938,6 @@
                 padding: 18px;
             }
 
-            .live-modal-dialog,
             .live-modal-card {
                 padding: 26px 20px 24px;
             }

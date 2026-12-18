@@ -18,20 +18,28 @@ body {
     gap: 12px;
 }
 .hut-header {
-    padding: 16px clamp(16px, 2vw, 32px);
+    padding: 12px clamp(16px, 2vw, 32px);
     border-radius: 20px;
     border: 1px solid var(--line);
     border-bottom: 4px solid transparent;
     background: linear-gradient(white,white) padding-box,
         linear-gradient(115deg,var(--bri) 84%,white 84% 85%,#ed3349 85%) border-box;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     margin-bottom: 22px;
 }
-.hut-identity img { width: clamp(86px, 9vw, 132px); }
+.hut-identity { display: contents; }
+.hut-identity img {
+    grid-column: 2;
+    grid-row: 1;
+    width: clamp(64px, 6vw, 80px);
+    height: auto;
+    object-fit: contain;
+}
+.hut-identity > div { grid-area: 1 / 1; }
 .hut-identity span { font-size: .78rem; font-weight: 600; color: var(--muted); }
 .hut-identity h1 { text-wrap: balance; font-size: clamp(1.45rem, 2.4vw, 2.1rem); font-weight: 800; margin: 3px 0; letter-spacing: -.035em; color: var(--ink); }
-.hut-header nav { flex-wrap: wrap; gap: 4px; }
+.hut-header nav { grid-area: 1 / 3; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
 .hut-header a, .undi-btn, .undi-nav a, .undi-reset-btn {
     text-decoration: none;
     color: var(--bri);
@@ -46,8 +54,11 @@ body {
 .hut-header .hut-primary, .undi-btn-primary { background: var(--bri); color: white; }
 .hut-header .hut-primary:hover, .undi-btn:hover { background: #073e91; color: white; }
 :focus-visible { outline: 3px solid #337de1; outline-offset: 3px; }
-@media (max-width: 760px) {
-    .hut-header { justify-content: center; }
+@media (max-width: 1100px) {
+    .hut-header { display: flex; flex-direction: column; gap: 6px; text-align: center; }
     .hut-header nav { justify-content: center; }
+    .hut-identity img { width: 62px; }
+}
+@media (max-width: 760px) {
     .hut-header a { padding: 10px; font-size: .83rem; }
 }

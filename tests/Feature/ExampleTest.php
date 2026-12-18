@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
         $this->get('/')->assertRedirect(route('home'));
         $this->get(route('home'))->assertOk()
             ->assertSee('HUT ke-131 BRI')
-            ->assertSee('data:image/svg+xml;base64,')
+            ->assertSee('data:image/png;base64,')
             ->assertSee(route('portal.bcf'));
         $this->get(route('portal.bcf'))->assertRedirect(route('bcf.undian.index'));
     }
@@ -47,7 +47,7 @@ class ExampleTest extends TestCase
             $this->assertStringNotContainsString("/css/{$name}.css", $html);
         }
 
-        $logo = base64_encode(file_get_contents(resource_path('images/bri-131.svg')));
-        $this->assertStringContainsString('src="data:image/svg+xml;base64,'.$logo.'"', $html);
+        $logo = base64_encode(file_get_contents(resource_path('images/bri-131.png')));
+        $this->assertStringContainsString('src="data:image/png;base64,'.$logo.'"', $html);
     }
 }
