@@ -260,7 +260,7 @@
 
         {{-- HUT ke-131 BRI --}}
         <a href="{{ route('portal.bcf') }}" class="portal-card card-bcf" target="_blank">
-            <img class="portal-card-icon" src="{{ asset('images/bri-131.svg') }}" alt="">
+            <img class="portal-card-icon" src="@include('bcf.logo-uri')" alt="">
             <div>
                 <div class="portal-card-title">HUT ke-131 BRI</div>
                 <div class="portal-card-desc mt-1">

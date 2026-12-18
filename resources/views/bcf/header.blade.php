@@ -1,6 +1,6 @@
 <header class="hut-header">
     <div class="hut-identity">
-        <img src="{{ asset('images/bri-131.svg') }}" alt="Logo HUT ke-131 BRI">
+        <img src="@include('bcf.logo-uri')" alt="Logo HUT ke-131 BRI">
         <div>
             <span>BO Palembang Sriwijaya</span>
             <h1>{{ $heading }}</h1>

@@ -1083,7 +1083,7 @@
             </div>
 
             <div class="live-headline">
-                <img class="live-brand-logo" src="{{ asset('images/bri-131.svg') }}" alt="Logo HUT ke-131 BRI">
+                <img class="live-brand-logo" src="@include('bcf.logo-uri')" alt="Logo HUT ke-131 BRI">
                 <h1>Undian HUT ke-131 BRI</h1>
             </div>
 
@@ -1228,7 +1228,7 @@
         <div class="live-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="liveWinnerModalTitle">
             <button class="live-modal-close" type="button" id="liveWinnerModalClose" aria-label="Tutup pop up hasil undian" style="display: none;">&times;</button>
             <div class="live-modal-card {{ $isBatchWinner ? 'is-batch' : '' }} {{ $isGrandPrizeWinner ? 'is-grandprize' : '' }}" id="liveWinnerModalCard">
-                <img class="live-brand-logo" src="{{ asset('images/bri-131.svg') }}" alt="Logo HUT ke-131 BRI BO Sriwijaya">
+                <img class="live-brand-logo" src="@include('bcf.logo-uri')" alt="Logo HUT ke-131 BRI BO Sriwijaya">
                 @if (! $isBatchWinner)
                     <div class="live-winner-badge" id="liveWinnerModalTitle">
                         <i class="fa-solid fa-crown"></i>

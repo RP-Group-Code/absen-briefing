@@ -4,7 +4,7 @@
 @section('description', 'Portal undian HUT ke-131 BRI BO Sriwijaya.')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/undian.css') }}">
+    <style>{!! file_get_contents(resource_path('css/undian.css')) !!}</style>
 @endpush
 
 @section('content')
