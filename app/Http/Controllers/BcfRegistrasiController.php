@@ -7,6 +7,8 @@ use App\Models\BcfRegistrasi;
 use App\Models\BcfTeamQuota;
 use App\Models\Pegawai;
 use App\Models\Uker;
+use App\Models\HadiahUndi;
+use App\Models\UndianCategoryMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -284,7 +286,10 @@ class BcfRegistrasiController extends Controller
 
         $perPageOptions = self::PER_PAGE_OPTIONS;
 
-        return view('bcf.admin', compact('registrasi', 'teamSummary', 'search', 'perPage', 'perPageOptions'));
+        $categoryModes = UndianCategoryMode::categories(HadiahUndi::get(['id', 'kategori', 'status', 'stock_sisa']));
+        $canSaveModes = UndianCategoryMode::available();
+
+        return view('bcf.admin', compact('categoryModes', 'canSaveModes', 'registrasi', 'teamSummary', 'search', 'perPage', 'perPageOptions'));
     }
 
     public function export(Request $request)

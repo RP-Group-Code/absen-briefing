@@ -7,6 +7,8 @@ use App\Models\HadiahUndi;
 use App\Models\PesertaUndi;
 use App\Models\Pemenang;
 use App\Models\ManualUndian;
+use App\Models\UndianCategoryMode;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -94,7 +96,10 @@ class BcfUndianController extends Controller
 
         $presetWinners = ManualUndian::with(['peserta', 'hadiah'])->get();
 
+        $categoryModes = UndianCategoryMode::categories($hadiahTersedia);
+
         return view('bcf.undian-live', compact(
+            'categoryModes',
             'dashboard',
             'hadiahTersedia',
             'pesertaTersedia',
@@ -241,10 +246,31 @@ class BcfUndianController extends Controller
         return redirect()->route('bcf.undian.index', ['tab' => 'hadiah']);
     }
 
+    public function updateCategoryModes(Request $request)
+    {
+        if (! UndianCategoryMode::available()) {
+            throw ValidationException::withMessages(['categories' => 'Jalankan migrasi pengaturan undian terlebih dahulu.']);
+        }
+
+        $categories = HadiahUndi::pluck('kategori')->map(fn ($name) => UndianCategoryMode::key($name))
+            ->reject(fn ($key) => $key === '')->unique()->values();
+        $validated = $request->validate([
+            'categories' => ['required', 'array'],
+            'categories.*' => ['array:kategori,mode'],
+            'categories.*.kategori' => ['required', 'string', 'distinct', Rule::in($categories)],
+            'categories.*.mode' => ['required', Rule::in(array_keys(UndianCategoryMode::LABELS))],
+        ]);
+
+        UndianCategoryMode::upsert($validated['categories'], ['kategori'], ['mode']);
+
+        return redirect()->route('bcf.registrasi.admin')->with('modes_saved', true);
+    }
+
     public function draw(Request $request)
     {
         $validated = $request->validate([
-            'hadiah_undi_id' => 'nullable|exists:hadiah_undi,id',
+            'hadiah_undi_id' => 'nullable|integer|exists:hadiah_undi,id',
+            'draw_mode' => ['nullable', Rule::in(array_keys(UndianCategoryMode::LABELS))],
             'hadiah_kategori' => 'nullable|string|max:255',
             'peserta_undi_id' => 'nullable|integer|exists:peserta_undi,id',
             'batch_assignments' => 'nullable|string',
@@ -270,20 +296,41 @@ class BcfUndianController extends Controller
                 ->where('stock_sisa', '>', 0)
                 ->lockForUpdate();
 
-            $selectedKategori = $this->nullableString($validated['hadiah_kategori'] ?? null);
+            $selectedKategori = $validated['hadiah_kategori'] ?? null;
+            $selectedId = $validated['hadiah_undi_id'] ?? null;
+            $key = UndianCategoryMode::key($selectedKategori);
+            $settings = UndianCategoryMode::available()
+                ? UndianCategoryMode::query()->lockForUpdate()->pluck('mode', 'kategori')
+                : collect();
+            $mode = UndianCategoryMode::modeFor($key, $settings);
 
-            if ($this->isMassUndianCategory($selectedKategori)) {
-                $hadiahQuery->where('kategori', $selectedKategori);
-            } elseif (! empty($validated['hadiah_undi_id'])) {
-                $hadiahQuery->whereKey($validated['hadiah_undi_id']);
+            if ($mode === 'category') {
+                // Match the same case and whitespace variants grouped in the admin form.
+                $hadiahPool = $hadiahQuery->get()->filter(
+                    fn ($prize) => UndianCategoryMode::key($prize->kategori) === $key
+                );
+            } else {
+                if (! $selectedId) {
+                    throw ValidationException::withMessages(['undian' => 'Pilih hadiah sesuai pengaturan kategori terbaru.']);
+                }
+                $hadiahPool = $hadiahQuery->whereKey($selectedId)->get();
             }
 
-            $hadiahPool = $hadiahQuery->get();
-            if ($hadiahPool->isEmpty()) {
-                throw ValidationException::withMessages(['hadiah_undi_id' => 'Tidak ada hadiah tersedia untuk diundi.']);
+            $first = $hadiahPool->first();
+            if (! $first || ($selectedId && ! $hadiahPool->contains('id', $selectedId))
+                || ($key !== '' && UndianCategoryMode::key($first->kategori) !== $key)) {
+                throw ValidationException::withMessages(['undian' => 'Hadiah tidak tersedia dalam kategori yang dipilih.']);
             }
 
-            if ($this->isMassUndianCategory($selectedKategori)) {
+            $actualMode = UndianCategoryMode::modeFor($first->kategori, $settings);
+            $batch = $mode === 'category' || ($mode === 'item' && $first->stock_sisa > 1);
+            if ($actualMode !== $mode || ($validated['draw_mode'] ?? $mode) !== $mode
+                || (! $batch && $batchAssignments !== [])
+                || ($batch && $batchAssignments === [] && ! empty($validated['peserta_undi_id']))) {
+                throw ValidationException::withMessages(['undian' => 'Pengaturan atau stok hadiah berubah. Silakan pilih kategori dan undi ulang.']);
+            }
+
+            if ($batch) {
                 $totalSlotHadiah = (int) $hadiahPool->sum('stock_sisa');
                 if ($pesertaPool->count() < $totalSlotHadiah) {
                     throw ValidationException::withMessages([
@@ -377,100 +424,6 @@ class BcfUndianController extends Controller
                         'status' => false,
                     ])->save();
                 }
-
-                return [
-                    'mode' => 'batch',
-                    'kategori' => $selectedKategori,
-                    'winners' => $createdWinners,
-                    'undian_ke_mulai' => $createdWinners->first()?->undian_ke,
-                    'undian_ke_selesai' => $createdWinners->last()?->undian_ke,
-                ];
-            }
-
-            if ($this->isPerItemBatchUndianCategory($selectedKategori) && ! empty($validated['hadiah_undi_id'])) {
-                $hadiah = $hadiahPool->first();
-                $qty = max(0, (int) $hadiah?->stock_sisa);
-
-                if (! $hadiah || $qty <= 0) {
-                    throw ValidationException::withMessages([
-                        'hadiah_undi_id' => 'Hadiah besar yang dipilih sudah tidak tersedia.',
-                    ]);
-                }
-
-                if ($pesertaPool->count() < $qty) {
-                    throw ValidationException::withMessages([
-                        'undian' => 'Peserta tersedia tidak mencukupi untuk mengundi seluruh kuota hadiah ' . $hadiah->nama_hadiah . '.',
-                    ]);
-                }
-
-                $nextUndianKe = (Pemenang::max('undian_ke') ?? 0) + 1;
-                $createdWinners = collect();
-                $wonAt = now();
-
-                if ($batchAssignments !== []) {
-                    if (count($batchAssignments) !== $qty) {
-                        throw ValidationException::withMessages([
-                            'undian' => 'Daftar pemenang tidak sesuai dengan jumlah hadiah yang tersedia. Silakan undi ulang.',
-                        ]);
-                    }
-
-                    $pesertaById = $pesertaPool->keyBy('id');
-                    $assignedPesertaIds = [];
-
-                    foreach ($batchAssignments as $assignment) {
-                        $pesertaId = (int) ($assignment['peserta_undi_id'] ?? 0);
-                        $hadiahId = (int) ($assignment['hadiah_undi_id'] ?? 0);
-
-                        if (! $pesertaById->has($pesertaId) || $hadiahId !== (int) $hadiah->id || isset($assignedPesertaIds[$pesertaId])) {
-                            throw ValidationException::withMessages([
-                                'undian' => 'Data pemenang atau hadiah sudah berubah. Silakan undi ulang.',
-                            ]);
-                        }
-
-                        $assignedPesertaIds[$pesertaId] = true;
-                    }
-
-                    foreach ($batchAssignments as $assignment) {
-                        $peserta = $pesertaById->get((int) $assignment['peserta_undi_id']);
-
-                        $pemenang = Pemenang::create([
-                            'peserta_undi_id' => $peserta->id,
-                            'hadiah_undi_id' => $hadiah->id,
-                            'undian_ke' => $nextUndianKe,
-                            'won_at' => $wonAt,
-                        ]);
-
-                        $peserta->forceFill(['status' => 'Menang'])->save();
-                        $createdWinners->push($pemenang->load(['peserta', 'hadiah']));
-                        $nextUndianKe++;
-                    }
-                } else {
-                    $pesertaQueue = $pesertaPool->shuffle()->values();
-
-                    for ($index = 0; $index < $qty; $index++) {
-                        $peserta = $pesertaQueue->shift();
-
-                        if (! $peserta) {
-                            break;
-                        }
-
-                        $pemenang = Pemenang::create([
-                            'peserta_undi_id' => $peserta->id,
-                            'hadiah_undi_id' => $hadiah->id,
-                            'undian_ke' => $nextUndianKe,
-                            'won_at' => $wonAt,
-                        ]);
-
-                        $peserta->forceFill(['status' => 'Menang'])->save();
-                        $createdWinners->push($pemenang->load(['peserta', 'hadiah']));
-                        $nextUndianKe++;
-                    }
-                }
-
-                $hadiah->forceFill([
-                    'stock_sisa' => 0,
-                    'status' => false,
-                ])->save();
 
                 return [
                     'mode' => 'batch',
@@ -1067,13 +1020,6 @@ class BcfUndianController extends Controller
         return $value !== '' ? $value : 'Jabatan belum diisi';
     }
 
-    private function isMassUndianCategory(?string $kategori): bool
-    {
-        $normalized = Str::lower(Str::of((string) ($kategori ?? ''))->squish()->value());
-
-        return in_array($normalized, ['hadiah kecil', 'hadiah sedang'], true);
-    }
-
     private function decodeBatchAssignments(?string $serializedAssignments): array
     {
         if ($serializedAssignments === null || trim($serializedAssignments) === '') {
@@ -1097,13 +1043,6 @@ class BcfUndianController extends Controller
         }
 
         return $assignments;
-    }
-
-    private function isPerItemBatchUndianCategory(?string $kategori): bool
-    {
-        $normalized = Str::lower(Str::of((string) ($kategori ?? ''))->squish()->value());
-
-        return $normalized === 'hadiah besar';
     }
 
     private function hadiahUndiHasNoUrutColumn(): bool

@@ -986,13 +986,6 @@
             $displayWinnerMeta = '';
         }
         $shouldCelebrate = (bool) session()->has('undian_winner');
-        $hadiahCategories = $hadiahTersedia
-            ->pluck('kategori')
-            ->filter(fn ($item) => filled($item))
-            ->map(fn ($item) => trim((string) $item))
-            ->unique()
-            ->sort()
-            ->values();
         $pemenangTerbaruJson = $pemenangTerbaru
             ->map(function ($item) {
                 return [
@@ -1051,9 +1044,12 @@
                 <div class="live-copy">BO Palembang Sriwijaya</div>
             </div>
 
+            @if ($errors->any())
+                <div class="alert alert-danger mt-3" role="alert">{{ $errors->first() }}</div>
+            @endif
             <div class="live-headline">
                 <img class="live-brand-logo" src="@include('bcf.logo-uri')" alt="Logo HUT ke-131 BRI">
-                <h1>Undian HUT ke-131 BRI</h1>
+                <h1>Undian HUT 131 BRI</h1>
             </div>
 
             <div class="live-winner-box {{ $isBatchWinner ? 'is-batch' : '' }} {{ $isGrandPrizeWinner ? 'is-grandprize' : '' }}" id="liveWinnerBox">
@@ -1131,18 +1127,20 @@
                         <input class="live-search" type="text" id="liveHadiahSearch" placeholder="Cari nama hadiah...">
                         <select class="live-search" id="liveHadiahCategory" name="hadiah_kategori">
                             <option value="">Semua kategori</option>
-                            @foreach ($hadiahCategories as $kategori)
-                                <option value="{{ $kategori }}">{{ $kategori }}</option>
+                            @foreach ($categoryModes as $category)
+                                <option value="{{ $category['name'] }}" data-mode="{{ $category['mode'] }}" data-stock="{{ $category['stock'] }}">{{ $category['name'] }}{{ $category['mode'] === 'category' ? ' (semua hadiah)' : '' }}</option>
                             @endforeach
                         </select>
                     </div>
                     <select class="live-select" name="hadiah_undi_id" id="liveHadiahSelect">
                         <option value="">-- Pilih Hadiah --</option>
                         @foreach ($hadiahTersedia as $item)
-                            <option value="{{ $item->id }}" data-kategori="{{ $item->kategori ?: '' }}" data-stock="{{ $item->stock_sisa }}" data-no-hadiah="{{ $item->no_urut ?: '' }}">{{ $item->nama_hadiah }}{{ $item->kategori ? ' - ' . $item->kategori : '' }} ({{ $item->stock_sisa }} tersisa)</option>
+                            <option value="{{ $item->id }}" data-kategori="{{ $item->kategori ?? '' }}" data-stock="{{ $item->stock_sisa }}" data-no-hadiah="{{ $item->no_urut ?: '' }}">{{ $item->nama_hadiah }}{{ $item->kategori ? ' - ' . $item->kategori : '' }} ({{ $item->stock_sisa }} tersisa)</option>
                         @endforeach
                     </select>
 
+                    <input type="hidden" id="liveDrawMode" name="draw_mode" value="single">
+                    <div id="liveModeHint" class="small fw-semibold" role="status"></div>
                     <div class="live-buttons">
                         <button class="live-btn live-btn-start" type="button" id="liveStartButton" disabled><i class="fa-solid fa-dice"></i> Mulai Undi</button>
                         <button class="live-btn live-btn-stop is-disabled" type="button" id="liveStopButton"><i class="fa-solid fa-stop"></i> Stop</button>
@@ -1268,7 +1266,8 @@
             const initialShouldCelebrate = @json($shouldCelebrate);
             const isInitialBatchWinner = @json($isBatchWinner);
             let isServerResultModal = initialShouldCelebrate;
-            const batchCategoryLabels = ['hadiah kecil', 'hadiah sedang'];
+            const drawMode = document.getElementById('liveDrawMode');
+            const modeHint = document.getElementById('liveModeHint');
             const winnerName = document.getElementById('liveWinnerName');
             const winnerPrize = document.getElementById('liveWinnerPrize');
             const winnerMeta = document.getElementById('liveWinnerMeta');
@@ -1323,7 +1322,7 @@
                 .toLowerCase()
                 .replace(/\s+/g, ' ')
                 .trim();
-            const isMassCategory = (value) => batchCategoryLabels.includes(normalizeCategoryValue(value));
+            const selectedMode = () => hadiahCategory.selectedOptions[0]?.dataset.mode || 'single';
             const hasSelectedHadiah = () => String(hadiahSelect?.value || '').trim() !== '';
             const selectedHadiahOption = () => hadiahOptions.find((hadiah) => String(hadiah.value) === String(hadiahSelect?.value || '')) || null;
             const isGrandPrizeSelection = () => ['hadiah besar', 'grand prize', 'grandprize'].includes(
@@ -1332,12 +1331,12 @@
             const isPerItemBatchSelection = () => {
                 const hadiah = selectedHadiahOption();
 
-                return normalizeCategoryValue(hadiahCategory?.value) === 'hadiah besar' && (hadiah?.stock || 0) > 1;
+                return selectedMode() === 'item' && (hadiah?.stock || 0) > 1;
             };
-            const isBatchSelection = () => isMassCategory(hadiahCategory?.value) || isPerItemBatchSelection();
+            const isBatchSelection = () => selectedMode() === 'category' || isPerItemBatchSelection();
             const currentBatchCategoryLabel = () => {
                 if (isPerItemBatchSelection()) {
-                    return selectedHadiahOption()?.label.replace(/\s*\(\d+\s+tersisa\)\s*$/, '') || 'Hadiah Besar';
+                    return selectedHadiahOption()?.label.replace(/\s*\(\d+\s+tersisa\)\s*$/, '') || 'Hadiah terpilih';
                 }
 
                 const value = String(hadiahCategory?.value || '').replace(/\s+/g, ' ').trim();
@@ -1831,7 +1830,7 @@
 
             const renderHadiahOptions = (keyword = '', kategori = '') => {
                 const normalizedKeyword = String(keyword || '').trim().toLowerCase();
-                const normalizedKategori = String(kategori || '').trim().toLowerCase();
+                const normalizedKategori = normalizeCategoryValue(kategori);
                 const currentValue = hadiahSelect.value;
                 const filteredOptions = hadiahOptions.filter((option, index) => {
                     if (index === 0) {
@@ -1839,7 +1838,7 @@
                     }
 
                     const matchKeyword = option.label.toLowerCase().includes(normalizedKeyword);
-                    const matchKategori = normalizedKategori === '' || option.kategori.toLowerCase() === normalizedKategori;
+                    const matchKategori = normalizedKategori === '' || normalizeCategoryValue(option.kategori) === normalizedKategori;
 
                     return matchKeyword && matchKategori;
                 });
@@ -1878,9 +1877,26 @@
                     return;
                 }
 
-                startButton.disabled = isBatchSelection()
-                    ? getBatchPrizeSlots().length === 0
-                    : !hasSelectedHadiah();
+                const category = hadiahCategory.selectedOptions[0];
+                const mode = selectedMode();
+                const mass = mode === 'category';
+                const selected = selectedHadiahOption();
+                const slots = mass ? Number(category.dataset.stock) : mode === 'item' ? selected?.stock : 1;
+                const ready = mass || hasSelectedHadiah();
+                drawMode.value = mode;
+                hadiahCategory.disabled = false;
+                hadiahSearch.disabled = mass;
+                hadiahSelect.disabled = mass;
+                hadiahSelect.hidden = mass;
+                const scope = mass ? 'Seluruh kategori' : mode === 'item' ? 'Seluruh stok hadiah terpilih' : 'Satu hadiah per undian';
+                modeHint.textContent = ready
+                    ? scope + ' · ' + slots + ' hadiah untuk ' + slots + ' peserta.'
+                    : hadiahCategory.value ? scope + ' · Pilih hadiah untuk melanjutkan.' : 'Pilih kategori atau hadiah untuk melihat cara undi.';
+                modeHint.classList.toggle('text-danger', ready && slots > pool.length);
+                if (ready && slots > pool.length) {
+                    modeHint.textContent += ' Peserta belum cukup. Tersedia ' + pool.length + ' peserta.';
+                }
+                startButton.disabled = !ready || !slots || slots > pool.length;
             };
 
             startButton.addEventListener('click', () => {
@@ -1912,6 +1928,7 @@
                 clearPendingParticipant();
                 isServerResultModal = false;
                 startButton.disabled = true;
+                hadiahSearch.disabled = hadiahCategory.disabled = hadiahSelect.disabled = true;
                 stopButton.classList.remove('is-disabled');
                 winnerBox?.classList.toggle('is-grandprize-drawing', isGrandPrizeSelection());
 
@@ -1976,7 +1993,11 @@
                 }
             });
 
-            form.addEventListener('submit', () => {
+            form.addEventListener('submit', (event) => {
+                if (!isSavingWinner) {
+                    event.preventDefault();
+                    return;
+                }
                 setIdleState();
             });
 
@@ -1986,7 +2007,9 @@
             });
 
             hadiahCategory.addEventListener('change', (event) => {
-                renderHadiahOptions(hadiahSearch.value, event.target.value);
+                hadiahSearch.value = '';
+                hadiahSelect.value = '';
+                renderHadiahOptions('', event.target.value);
                 if (!spinTimer) {
                     winnerPrize.textContent = currentHadiahLabel();
                     winnerMeta.textContent = isBatchSelection()
@@ -2007,6 +2030,14 @@
             });
 
             hadiahSelect.addEventListener('change', () => {
+                const key = normalizeCategoryValue(selectedHadiahOption()?.kategori);
+                const category = Array.from(hadiahCategory.options).find(option => normalizeCategoryValue(option.value) === key);
+                if (category && key && category.dataset.mode !== 'single') {
+                    hadiahCategory.value = category.value;
+                    hadiahSearch.value = '';
+                    if (selectedMode() === 'category') hadiahSelect.value = '';
+                    renderHadiahOptions('', category.value);
+                }
                 if (!spinTimer) {
                     winnerPrize.textContent = currentHadiahLabel();
                     winnerMeta.textContent = hasSelectedHadiah() || isBatchSelection()

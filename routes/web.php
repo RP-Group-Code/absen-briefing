@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/bcf-undian/peserta/import', [BcfUndianController::class, 'importPeserta'])->name('bcf.undian.peserta.import');
     Route::post('/bcf-undian/hadiah', [BcfUndianController::class, 'storeHadiah'])->name('bcf.undian.hadiah.store');
     Route::post('/bcf-undian/hadiah/import', [BcfUndianController::class, 'importHadiah'])->name('bcf.undian.hadiah.import');
+    Route::put('/bcf-undian/kategori', [BcfUndianController::class, 'updateCategoryModes'])->name('bcf.undian.categories.update');
     Route::post('/bcf-undian/draw', [BcfUndianController::class, 'draw'])->name('bcf.undian.draw');
     Route::post('/bcf-undian/reject', [BcfUndianController::class, 'reject'])->name('bcf.undian.reject');
     Route::post('/bcf-undian/reset', [BcfUndianController::class, 'resetUndianData'])->name('bcf.undian.reset');

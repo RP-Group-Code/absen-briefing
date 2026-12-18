@@ -117,6 +117,8 @@
                 <div class="alert alert-danger border-0 shadow-sm mt-4 mb-0"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
             @endif
 
+            @include('bcf.category-modes')
+
             <h2 class="admin-section-title">Kuota Tim &amp; Warna</h2>
             <div class="admin-teams">
                 @foreach ($teamSummary as $team)
