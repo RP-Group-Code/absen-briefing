@@ -1334,21 +1334,13 @@
     @include('bcf.undian-reject')
     <script>
         (() => {
-            const pool = @json($pesertaPoolJson);
+            const randomPool = @json($pesertaPoolJson);
             const presetWinners = @json($presetWinnersJson);
+            let pool = randomPool;
 
-            const getPresetWinnerForSelectedHadiah = () => {
-                const selectedHadiahId = Number(hadiahSelect?.value);
-                if (!selectedHadiahId) return null;
-
-                const preset = presetWinners.find(p => {
-                    if (Number(p.hadiah_undi_id) !== selectedHadiahId || !p.peserta) return false;
-                    return pool.some(item => Number(item.id) === Number(p.peserta.id));
-                });
-                if (!preset) return null;
-
-                return pool.find(item => Number(item.id) === Number(preset.peserta.id)) || preset.peserta;
-            };
+            const getPresetWinnerForSelectedHadiah = () => presetWinners.find(
+                preset => Number(preset.hadiah_undi_id) === Number(hadiahSelect.value)
+            )?.peserta;
             const initialShouldCelebrate = @json($shouldCelebrate);
             const isInitialBatchWinner = @json($isBatchWinner);
             let isServerResultModal = initialShouldCelebrate;
@@ -1466,55 +1458,22 @@
                     return [];
                 }
 
-                let remainingPool = [...pool];
+                // Only matching presets can fill reserved slots. All other slots use the free pool.
+                const remaining = shuffle(randomPool);
+                const reserved = [...presetWinners];
                 const assignments = [];
-
-                // First pass: assign preset winners
-                const assignedPresetIds = new Set();
-                prizeSlots.forEach((prize) => {
-                    const prizeId = Number(prize.value);
-                    const preset = presetWinners.find(p => {
-                        if (Number(p.hadiah_undi_id) !== prizeId || !p.peserta || assignedPresetIds.has(p.id)) return false;
-                        return remainingPool.some(item => Number(item.id) === Number(p.peserta.id));
-                    });
-                    if (preset && preset.peserta) {
-                        const poolIdx = remainingPool.findIndex(p => Number(p.id) === Number(preset.peserta.id));
-                        if (poolIdx !== -1) {
-                            assignedPresetIds.add(preset.id);
-                            const participant = remainingPool.splice(poolIdx, 1)[0];
-                            assignments.push({
-                                peserta_undi_id: participant.id,
-                                hadiah_undi_id: prizeId,
-                                participant,
-                                hadiah: prize,
-                            });
-                            return;
-                        }
-                    }
+                for (const hadiah of prizeSlots) {
+                    const prizeId = Number(hadiah.value);
+                    const index = reserved.findIndex(preset => Number(preset.hadiah_undi_id) === prizeId);
+                    const participant = index === -1 ? remaining.pop() : reserved.splice(index, 1)[0].peserta;
+                    if (!participant) return [];
                     assignments.push({
-                        peserta_undi_id: null,
+                        peserta_undi_id: participant.id,
                         hadiah_undi_id: prizeId,
-                        participant: null,
-                        hadiah: prize,
+                        participant,
+                        hadiah,
                     });
-                });
-
-                // Second pass: fill in the remaining slots randomly
-                const shuffledRemaining = shuffle(remainingPool);
-                assignments.forEach((assignment) => {
-                    if (assignment.participant === null) {
-                        const randomParticipant = shuffledRemaining.shift();
-                        if (randomParticipant) {
-                            assignment.peserta_undi_id = randomParticipant.id;
-                            assignment.participant = randomParticipant;
-                        }
-                    }
-                });
-
-                if (assignments.some(a => !a.participant)) {
-                    return [];
                 }
-
                 return assignments;
             };
 
@@ -1979,6 +1938,11 @@
                 const selected = selectedHadiahOption();
                 const slots = mass ? Number(category.dataset.stock) : mode === 'item' ? selected?.stock : 1;
                 const ready = mass || hasSelectedHadiah();
+                const prizeIds = new Set(mass
+                    ? getBatchPrizeSlots().map(prize => Number(prize.value))
+                    : [Number(hadiahSelect.value)]);
+                const matching = presetWinners.filter(preset => prizeIds.has(Number(preset.hadiah_undi_id)));
+                pool = randomPool.concat(matching.map(preset => preset.peserta));
                 drawMode.value = mode;
                 hadiahCategory.disabled = false;
                 hadiahSearch.disabled = mass;
@@ -1992,7 +1956,7 @@
                     : hadiahCategory.value ? scope + ' · Pilih hadiah untuk melanjutkan.' : 'Pilih kategori atau hadiah untuk melihat cara undi.';
                 modeHint.classList.toggle('text-danger', ready && slots > pool.length);
                 if (ready && slots > pool.length) {
-                    modeHint.textContent += ' Peserta belum cukup. Tersedia ' + pool.length + ' peserta.';
+                    modeHint.textContent += ' Peserta belum cukup. Tersedia ' + pool.length + ' peserta untuk pilihan ini.';
                 }
                 startButton.disabled = !ready || !slots || slots > pool.length;
             };

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
@@ -99,12 +100,11 @@ class BcfUndianController extends Controller
     {
         $manualUndianList = ManualUndian::with(['peserta', 'hadiah'])->latest('id')->get();
 
-        $pesertaEligible = PesertaUndi::query()
-            ->where('status', 'Belum Menang')
-            ->whereDoesntHave('pemenang')
-            ->whereNotIn('id', ManualUndian::pluck('peserta_undi_id'))
+        $pesertaEligible = $this->eligibleParticipants()
             ->orderBy('nama')
             ->get();
+
+        $pesertaEligible = $this->randomDrawPool($pesertaEligible, $manualUndianList);
 
         $hadiahEligible = HadiahUndi::query()
             ->where('status', true)
@@ -121,6 +121,31 @@ class BcfUndianController extends Controller
         return view('bcf.undian-manual', compact('manualUndianList', 'pesertaEligible', 'hadiahEligible'));
     }
 
+    private function eligibleParticipants()
+    {
+        $winningPn = PesertaUndi::whereHas('pemenang')
+            ->whereRaw("TRIM(pn) NOT IN ('', '-')")
+            ->selectRaw('UPPER(TRIM(pn))');
+
+        return PesertaUndi::query()
+            ->where('status', 'Belum Menang')
+            ->whereDoesntHave('pemenang')
+            ->where(fn ($query) => $query->whereNull('pn')
+                ->orWhereNotIn(DB::raw('UPPER(TRIM(pn))'), $winningPn));
+    }
+
+    private function randomDrawPool(Collection $participants, Collection $presets): Collection
+    {
+        // Exclude duplicate registrations of a reserved participant, but never match on name alone.
+        $reserved = $presets->keyBy('peserta_undi_id');
+        $reservedPn = $participants->filter(fn ($person) => $reserved->has($person->id))
+            ->map(fn ($person) => Str::upper(trim((string) $person->pn)))
+            ->reject(fn ($pn) => in_array($pn, ['', '-'], true))->flip();
+
+        return $participants->reject(fn ($person) => $reserved->has($person->id)
+            || $reservedPn->has(Str::upper(trim((string) $person->pn))))->values();
+    }
+
     public function live()
     {
         [$dashboard, $hadiahTersedia, $pesertaTersedia, $recentWinner] = $this->buildUndianSummary();
@@ -131,13 +156,14 @@ class BcfUndianController extends Controller
             ->latest('id')
             ->get();
 
-        $pesertaPool = PesertaUndi::query()
-            ->where('status', 'Belum Menang')
-            ->whereDoesntHave('pemenang')
+        $pesertaPool = $this->eligibleParticipants()
             ->inRandomOrder()
             ->get($this->pesertaUndiSelectColumns(['id', 'nama', 'pn', 'unit_kerja', 'jabatan']));
 
-        $presetWinners = ManualUndian::with(['peserta', 'hadiah'])->get();
+        $presetWinners = ManualUndian::with(['peserta', 'hadiah'])->orderBy('id')->get();
+        $eligibleIds = $pesertaPool->keyBy('id');
+        $pesertaPool = $this->randomDrawPool($pesertaPool, $presetWinners);
+        $presetWinners = $presetWinners->filter(fn ($preset) => $eligibleIds->has($preset->peserta_undi_id));
 
         $categoryModes = UndianCategoryMode::categories($hadiahTersedia);
 
@@ -357,9 +383,7 @@ class BcfUndianController extends Controller
         $batchAssignments = $this->decodeBatchAssignments($validated['batch_assignments'] ?? null);
 
         $result = DB::transaction(function () use ($validated, $batchAssignments) {
-            $pesertaPool = PesertaUndi::query()
-                ->where('status', 'Belum Menang')
-                ->whereDoesntHave('pemenang')
+            $pesertaPool = $this->eligibleParticipants()
                 ->lockForUpdate()
                 ->get();
 
@@ -406,9 +430,20 @@ class BcfUndianController extends Controller
                 throw ValidationException::withMessages(['undian' => 'Pengaturan atau stok hadiah berubah. Silakan pilih kategori dan undi ulang.']);
             }
 
+            $presets = ManualUndian::orderBy('id')->lockForUpdate()->get();
+            $randomPool = $this->randomDrawPool($pesertaPool, $presets);
+            $selectedPresets = $presets->whereIn('hadiah_undi_id', $hadiahPool->modelKeys());
+            $eligible = $pesertaPool->keyBy('id');
+            $presetError = 'Hasil tidak sesuai dengan preset hadiah. Muat ulang halaman dan undi kembali.';
+
             if ($batch) {
+                $reserved = $selectedPresets->pluck('hadiah_undi_id', 'peserta_undi_id');
+                $pesertaById = $randomPool->keyBy('id')->union($eligible->toBase()->only($reserved->keys()->all()));
+                if ($reserved->keys()->diff($pesertaById->keys())->isNotEmpty()) {
+                    throw ValidationException::withMessages(['undian' => $presetError]);
+                }
                 $totalSlotHadiah = (int) $hadiahPool->sum('stock_sisa');
-                if ($pesertaPool->count() < $totalSlotHadiah) {
+                if ($pesertaById->count() < $totalSlotHadiah) {
                     throw ValidationException::withMessages([
                         'undian' => 'Peserta tersedia tidak mencukupi untuk mengundi seluruh hadiah kategori ' . $selectedKategori . ' sekaligus.',
                     ]);
@@ -418,81 +453,75 @@ class BcfUndianController extends Controller
                 $createdWinners = collect();
                 $wonAt = now();
 
-                if ($batchAssignments !== []) {
-                    $pesertaById = $pesertaPool->keyBy('id');
-                    $hadiahById = $hadiahPool->keyBy('id');
-                    $assignedPesertaIds = [];
-                    $assignedHadiahCounts = [];
-
-                    if (count($batchAssignments) !== $totalSlotHadiah) {
-                        throw ValidationException::withMessages([
-                            'undian' => 'Daftar pemenang tidak sesuai dengan jumlah hadiah yang tersedia. Silakan undi ulang.',
-                        ]);
-                    }
-
-                    foreach ($batchAssignments as $assignment) {
-                        $pesertaId = (int) ($assignment['peserta_undi_id'] ?? 0);
-                        $hadiahId = (int) ($assignment['hadiah_undi_id'] ?? 0);
-
-                        if (! $pesertaById->has($pesertaId) || ! $hadiahById->has($hadiahId) || isset($assignedPesertaIds[$pesertaId])) {
-                            throw ValidationException::withMessages([
-                                'undian' => 'Data pemenang atau hadiah sudah berubah. Silakan undi ulang.',
-                            ]);
-                        }
-
-                        $assignedPesertaIds[$pesertaId] = true;
-                        $assignedHadiahCounts[$hadiahId] = ($assignedHadiahCounts[$hadiahId] ?? 0) + 1;
-                    }
-
+                if ($batchAssignments === []) {
+                    $queue = $randomPool->shuffle();
                     foreach ($hadiahPool as $hadiah) {
-                        if (($assignedHadiahCounts[$hadiah->id] ?? 0) !== (int) $hadiah->stock_sisa) {
-                            throw ValidationException::withMessages([
-                                'undian' => 'Jumlah penerima untuk setiap hadiah tidak sesuai. Silakan undi ulang.',
-                            ]);
-                        }
-                    }
-
-                    foreach ($batchAssignments as $assignment) {
-                        $peserta = $pesertaById->get((int) $assignment['peserta_undi_id']);
-                        $hadiah = $hadiahById->get((int) $assignment['hadiah_undi_id']);
-
-                        $pemenang = Pemenang::create([
-                            'peserta_undi_id' => $peserta->id,
-                            'hadiah_undi_id' => $hadiah->id,
-                            'undian_ke' => $nextUndianKe,
-                            'won_at' => $wonAt,
-                        ]);
-
-                        $peserta->forceFill(['status' => 'Menang'])->save();
-                        $createdWinners->push($pemenang->load(['peserta', 'hadiah']));
-                        $nextUndianKe++;
-                    }
-                } else {
-                    $pesertaQueue = $pesertaPool->shuffle()->values();
-
-                    foreach ($hadiahPool as $hadiah) {
-                        $qty = max(0, (int) $hadiah->stock_sisa);
-
-                        for ($index = 0; $index < $qty; $index++) {
-                            $peserta = $pesertaQueue->shift();
-
-                            if (! $peserta) {
-                                break;
-                            }
-
-                            $pemenang = Pemenang::create([
-                                'peserta_undi_id' => $peserta->id,
+                        $ids = $reserved->filter(fn ($id) => (int) $id === (int) $hadiah->id)->keys();
+                        for ($slot = 0; $slot < $hadiah->stock_sisa; $slot++) {
+                            $batchAssignments[] = [
+                                'peserta_undi_id' => $ids->shift() ?? $queue->shift()?->id,
                                 'hadiah_undi_id' => $hadiah->id,
-                                'undian_ke' => $nextUndianKe,
-                                'won_at' => $wonAt,
-                            ]);
-
-                            $peserta->forceFill(['status' => 'Menang'])->save();
-                            $createdWinners->push($pemenang->load(['peserta', 'hadiah']));
-                            $nextUndianKe++;
+                            ];
                         }
                     }
                 }
+
+                $hadiahById = $hadiahPool->keyBy('id');
+                $assignedPesertaIds = [];
+                $assignedHadiahCounts = [];
+
+                if (count($batchAssignments) !== $totalSlotHadiah) {
+                    throw ValidationException::withMessages([
+                        'undian' => 'Daftar pemenang tidak sesuai dengan jumlah hadiah yang tersedia. Silakan undi ulang.',
+                    ]);
+                }
+
+                foreach ($batchAssignments as $assignment) {
+                    $pesertaId = (int) ($assignment['peserta_undi_id'] ?? 0);
+                    $hadiahId = (int) ($assignment['hadiah_undi_id'] ?? 0);
+
+                    if (! $pesertaById->has($pesertaId) || ! $hadiahById->has($hadiahId) || isset($assignedPesertaIds[$pesertaId])) {
+                        throw ValidationException::withMessages([
+                            'undian' => 'Data pemenang atau hadiah sudah berubah. Silakan undi ulang.',
+                        ]);
+                    }
+
+                    $assignedPesertaIds[$pesertaId] = $hadiahId;
+                    $assignedHadiahCounts[$hadiahId] = ($assignedHadiahCounts[$hadiahId] ?? 0) + 1;
+                }
+
+                foreach ($reserved as $participantId => $prizeId) {
+                    if (($assignedPesertaIds[$participantId] ?? null) !== (int) $prizeId) {
+                        throw ValidationException::withMessages(['undian' => $presetError]);
+                    }
+                }
+
+                foreach ($hadiahPool as $hadiah) {
+                    if (($assignedHadiahCounts[$hadiah->id] ?? 0) !== (int) $hadiah->stock_sisa) {
+                        throw ValidationException::withMessages([
+                            'undian' => 'Jumlah penerima untuk setiap hadiah tidak sesuai. Silakan undi ulang.',
+                        ]);
+                    }
+                }
+
+                foreach ($batchAssignments as $assignment) {
+                    $peserta = $pesertaById->get((int) $assignment['peserta_undi_id']);
+                    $hadiah = $hadiahById->get((int) $assignment['hadiah_undi_id']);
+
+                    $pemenang = Pemenang::create([
+                        'peserta_undi_id' => $peserta->id,
+                        'hadiah_undi_id' => $hadiah->id,
+                        'undian_ke' => $nextUndianKe,
+                        'won_at' => $wonAt,
+                    ]);
+
+                    $peserta->forceFill(['status' => 'Menang'])->save();
+                    $createdWinners->push($pemenang->load(['peserta', 'hadiah']));
+                    $nextUndianKe++;
+                }
+
+                // Every selected preset has been matched and saved in this transaction.
+                ManualUndian::whereKey($selectedPresets->modelKeys())->delete();
 
                 foreach ($hadiahPool as $hadiah) {
                     $hadiah->forceFill([
@@ -510,17 +539,23 @@ class BcfUndianController extends Controller
                 ];
             }
 
-            $peserta = ! empty($validated['peserta_undi_id'])
-                ? $pesertaPool->firstWhere('id', (int) $validated['peserta_undi_id'])
-                : $pesertaPool->random();
+            $hadiah = $first;
+            $preset = $selectedPresets->first();
+            $requestedId = (int) ($validated['peserta_undi_id'] ?? 0);
+            if ($preset) {
+                if ($requestedId && $requestedId !== (int) $preset->peserta_undi_id) {
+                    throw ValidationException::withMessages(['undian' => $presetError]);
+                }
+                $peserta = $eligible->get($preset->peserta_undi_id);
+            } else {
+                $peserta = $requestedId ? $randomPool->firstWhere('id', $requestedId) : ($randomPool->isEmpty() ? null : $randomPool->random());
+            }
 
             if (! $peserta) {
                 throw ValidationException::withMessages([
-                    'undian' => 'Peserta yang dipilih sudah tidak tersedia untuk diundi.',
+                    'undian' => 'Peserta tidak tersedia untuk hadiah ini. Muat ulang halaman dan periksa preset.',
                 ]);
             }
-
-            $hadiah = $hadiahPool->random();
 
             $pemenang = Pemenang::create([
                 'peserta_undi_id' => $peserta->id,
@@ -537,28 +572,13 @@ class BcfUndianController extends Controller
                 'status' => $sisaHadiah > 0,
             ])->save();
 
+            $preset?->delete();
+
             return [
                 'mode' => 'single',
                 'winner' => $pemenang->load(['peserta', 'hadiah']),
             ];
         });
-
-        // Delete manual/preset assignments for participants who have won
-        try {
-            if ($result['mode'] === 'batch') {
-                $winnerPesertaIds = collect($result['winners'] ?? [])->pluck('peserta_undi_id')->filter()->all();
-                if (!empty($winnerPesertaIds)) {
-                    ManualUndian::whereIn('peserta_undi_id', $winnerPesertaIds)->delete();
-                }
-            } else {
-                $pesertaId = $result['winner']?->peserta_undi_id ?? null;
-                if ($pesertaId) {
-                    ManualUndian::where('peserta_undi_id', $pesertaId)->delete();
-                }
-            }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Gagal menghapus manual undian: ' . $e->getMessage());
-        }
 
         $redirectRoute = ($validated['redirect_to'] ?? 'index') === 'live'
             ? 'bcf.undian.live'
@@ -772,9 +792,7 @@ class BcfUndianController extends Controller
 
     private function buildUndianSummary(): array
     {
-        $pesertaTersedia = PesertaUndi::query()
-            ->where('status', 'Belum Menang')
-            ->whereDoesntHave('pemenang')
+        $pesertaTersedia = $this->eligibleParticipants()
             ->count();
 
         $dashboard = [
@@ -1149,6 +1167,7 @@ class BcfUndianController extends Controller
 
         return $index === null ? null : ($row[$index] ?? null);
     }
+
     public function storeManualUndian(Request $request)
     {
         $validated = $request->validate([
@@ -1156,28 +1175,31 @@ class BcfUndianController extends Controller
             'hadiah_undi_id' => 'required|exists:hadiah_undi,id',
         ]);
 
-        $peserta = PesertaUndi::findOrFail($validated['peserta_undi_id']);
-        if ($peserta->status === 'Menang' || $peserta->pemenang()->exists()) {
-            Alert::error('Gagal', 'Peserta ini sudah menang undian.');
+        return DB::transaction(function () use ($validated) {
+            $participants = $this->eligibleParticipants()->lockForUpdate()->get(['id', 'pn']);
+            if (! $participants->contains('id', $validated['peserta_undi_id'])) {
+                Alert::error('Gagal', 'Peserta ini sudah menang undian.');
+                return redirect()->route('bcf.undian.manual');
+            }
+
+            $available = $this->randomDrawPool($participants, ManualUndian::get(['peserta_undi_id']));
+            if (! $available->contains('id', $validated['peserta_undi_id'])) {
+                Alert::error('Gagal', 'Peserta ini sudah di-preset untuk hadiah lain.');
+                return redirect()->route('bcf.undian.manual');
+            }
+
+            $hadiah = HadiahUndi::lockForUpdate()->findOrFail($validated['hadiah_undi_id']);
+            $currentPresets = ManualUndian::where('hadiah_undi_id', $validated['hadiah_undi_id'])->count();
+            if ($currentPresets >= $hadiah->stock_sisa) {
+                Alert::error('Gagal', 'Preset untuk hadiah ini sudah penuh.');
+                return redirect()->route('bcf.undian.manual');
+            }
+
+            ManualUndian::create($validated);
+
+            Alert::success('Berhasil', 'Manual undian berhasil disimpan.');
             return redirect()->route('bcf.undian.manual');
-        }
-
-        if (ManualUndian::where('peserta_undi_id', $validated['peserta_undi_id'])->exists()) {
-            Alert::error('Gagal', 'Peserta ini sudah di-preset untuk hadiah lain.');
-            return redirect()->route('bcf.undian.manual');
-        }
-
-        $hadiah = HadiahUndi::findOrFail($validated['hadiah_undi_id']);
-        $currentPresets = ManualUndian::where('hadiah_undi_id', $validated['hadiah_undi_id'])->count();
-        if ($currentPresets >= $hadiah->stock_sisa) {
-            Alert::error('Gagal', 'Preset untuk hadiah ini sudah penuh.');
-            return redirect()->route('bcf.undian.manual');
-        }
-
-        ManualUndian::create($validated);
-
-        Alert::success('Berhasil', 'Manual undian berhasil disimpan.');
-        return redirect()->route('bcf.undian.manual');
+        });
     }
 
     public function destroyManualUndian($id)

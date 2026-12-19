@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\HadiahUndi;
+use App\Models\ManualUndian;
 use App\Models\PesertaUndi;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -146,5 +147,97 @@ class UndianCategoryModeTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('pemenang', 3);
         $this->assertSame([0, 1, 2, 1], HadiahUndi::orderBy('id')->pluck('stock_sisa')->all());
+    }
+
+    public function test_preset_participants_are_excluded_from_other_prizes_and_stale_results(): void
+    {
+        $this->actingAs(new User(['name' => 'Admin']));
+        PesertaUndi::find(1)->update(['pn' => '00123']);
+        PesertaUndi::create(['nama' => 'Salinan', 'pn' => '00123', 'status' => 'Belum Menang']);
+        $preset = ['peserta_undi_id' => 1, 'hadiah_undi_id' => 3];
+        ManualUndian::create($preset);
+        $this->get(route('bcf.undian.live'))->assertOk()
+            ->assertViewHas('pesertaPool', fn ($pool) => $pool->pluck('id')->sort()->values()->all() === [2, 3]);
+
+        $url = route('bcf.undian.draw');
+        $single = ['hadiah_undi_id' => 1, 'draw_mode' => 'single'];
+        foreach ([1, 4] as $id) {
+            $this->postJson($url, $single + ['peserta_undi_id' => $id])->assertJsonValidationErrors('undian');
+        }
+        $batch = ['hadiah_kategori' => 'Hadiah Kecil', 'draw_mode' => 'category'];
+        $this->postJson($url, $batch + ['batch_assignments' => json_encode([
+            ['peserta_undi_id' => 1, 'hadiah_undi_id' => 4],
+            ['peserta_undi_id' => 2, 'hadiah_undi_id' => 4],
+        ])])->assertJsonValidationErrors('undian');
+        $this->assertDatabaseCount('pemenang', 0);
+        $this->assertSame(7, HadiahUndi::sum('stock_sisa'));
+
+        $this->post($url, $batch)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('manual_undian', $preset);
+        $this->assertDatabaseHas('pemenang', ['peserta_undi_id' => 2, 'hadiah_undi_id' => 4]);
+        $this->assertDatabaseHas('pemenang', ['peserta_undi_id' => 3, 'hadiah_undi_id' => 4]);
+        $this->postJson($url, $single)->assertJsonValidationErrors('undian');
+        $this->assertDatabaseHas('manual_undian', $preset);
+        HadiahUndi::find(3)->update(['stock_sisa' => 1]);
+        $this->post($url, $preset + ['hadiah_kategori' => 'Hadiah Besar', 'draw_mode' => 'item'])
+            ->assertSessionHasNoErrors();
+        $this->get(route('bcf.undian.live'))->assertViewHas('pesertaPool', fn ($pool) => $pool->isEmpty());
+    }
+
+    public function test_single_draw_consumes_only_the_matching_preset_after_approval(): void
+    {
+        $this->actingAs(new User(['name' => 'Admin']));
+        $first = ['peserta_undi_id' => 1, 'hadiah_undi_id' => 1];
+        $second = ['peserta_undi_id' => 2, 'hadiah_undi_id' => 2];
+        ManualUndian::create($first);
+        ManualUndian::create($second);
+        $url = route('bcf.undian.draw');
+        $this->postJson($url, ['peserta_undi_id' => 3, 'hadiah_undi_id' => 1])->assertJsonValidationErrors('undian');
+        $this->assertDatabaseCount('manual_undian', 2);
+        $this->post($url, $first)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pemenang', $first);
+        $this->assertDatabaseMissing('manual_undian', $first);
+        $this->assertDatabaseHas('manual_undian', $second);
+        $this->postJson($url, $first)->assertJsonValidationErrors('undian');
+        $this->post($url, ['hadiah_undi_id' => 2])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pemenang', $second);
+        $this->assertDatabaseCount('manual_undian', 0);
+    }
+
+    public function test_category_rejects_swapped_presets_and_honours_them_when_generated_on_server(): void
+    {
+        $this->saveMode('category');
+        $preset = ['peserta_undi_id' => 1, 'hadiah_undi_id' => 2];
+        ManualUndian::create($preset);
+        $payload = ['hadiah_kategori' => 'Suvenir', 'draw_mode' => 'category'];
+        $url = route('bcf.undian.draw');
+        $this->postJson($url, $payload + ['batch_assignments' => json_encode([
+            ['peserta_undi_id' => 1, 'hadiah_undi_id' => 1],
+            ['peserta_undi_id' => 2, 'hadiah_undi_id' => 2],
+            ['peserta_undi_id' => 3, 'hadiah_undi_id' => 1],
+        ])])->assertJsonValidationErrors('undian');
+        $this->assertDatabaseHas('manual_undian', $preset);
+        $this->post($url, $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pemenang', $preset);
+        $this->assertDatabaseCount('pemenang', 3);
+        $this->assertDatabaseCount('manual_undian', 0);
+    }
+
+    public function test_item_requires_its_preset_even_when_other_people_are_available(): void
+    {
+        $this->actingAs(new User(['name' => 'Admin']));
+        $preset = ['peserta_undi_id' => 3, 'hadiah_undi_id' => 3];
+        ManualUndian::create($preset);
+        $payload = ['hadiah_kategori' => 'Hadiah Besar', 'hadiah_undi_id' => 3, 'draw_mode' => 'item'];
+        $url = route('bcf.undian.draw');
+        $other = ['peserta_undi_id' => 1, 'hadiah_undi_id' => 3];
+        $this->postJson($url, $payload + ['batch_assignments' => json_encode([
+            $other, ['peserta_undi_id' => 2, 'hadiah_undi_id' => 3],
+        ])])->assertJsonValidationErrors('undian');
+        $this->assertDatabaseHas('manual_undian', $preset);
+        $this->post($url, $payload + ['batch_assignments' => json_encode([$preset, $other])])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('pemenang', $preset);
+        $this->assertDatabaseHas('pemenang', $other);
+        $this->assertDatabaseCount('manual_undian', 0);
     }
 }
