@@ -945,6 +945,87 @@
                 letter-spacing: .1em;
             }
         }
+
+        /* Hasil Doorprize menggunakan seluruh layar, hanya tabel yang bergulir. */
+        .live-modal.is-doorprize { padding: 0; }
+        .is-doorprize .live-modal-dialog {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border-radius: 0;
+        }
+        .is-doorprize .live-modal-card.is-batch {
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 8px 14px;
+            height: 100%;
+            max-height: none;
+            overflow: hidden;
+            padding: 8px clamp(8px, 1.5vw, 28px);
+            border-radius: 0;
+        }
+        .is-doorprize .live-modal-card .live-brand-logo { width: clamp(38px, 6vh, 64px); margin: 0; }
+        .is-doorprize .live-winner-badge,
+        .is-doorprize .live-modal-card.is-batch .live-batch-summary,
+        .is-doorprize td:last-child .live-table-subtext { display: none; }
+        .is-doorprize .live-modal-card.is-batch .live-modal-name {
+            align-self: center;
+            margin: 0;
+            text-align: left;
+            font-size: clamp(1rem, 2vw, 2rem);
+            line-height: 1.15;
+        }
+        .is-doorprize .live-modal-card.is-batch .live-modal-prize {
+            align-self: center;
+            font-size: clamp(.8rem, 1.2vw, 1.25rem);
+        }
+        .is-doorprize .live-batch-results,
+        .is-doorprize .live-modal-actions {
+            grid-column: 1 / -1;
+            min-height: 0;
+            min-width: 0;
+            margin-top: 0 !important;
+        }
+        .is-doorprize .live-modal-card.is-batch .live-batch-table-wrap {
+            box-sizing: border-box;
+            height: 100%;
+            max-height: none;
+            margin: 0;
+            border-radius: 10px;
+        }
+        .is-doorprize .live-table { table-layout: fixed; min-width: 0; }
+        .is-doorprize .live-table :is(th, td) {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            padding: 6px 10px;
+            line-height: 1.2;
+        }
+        .is-doorprize .live-table th:nth-child(1) { width: 84px; }
+        .is-doorprize .live-table th:nth-child(2) { width: 110px; }
+        .is-doorprize .live-table th:last-child { width: 34%; }
+        .is-doorprize .live-table tbody tr:nth-child(even) { background: #f5f9ff; }
+        .is-doorprize td:nth-child(3) .live-table-name {
+            display: inline;
+            font-size: clamp(1rem, 1.18vw, 1.4rem);
+        }
+        .is-doorprize td:nth-child(3) .live-table-subtext { display: inline; margin-left: .6em; }
+        .is-doorprize .live-btn { min-height: 44px; padding: 8px !important; font-size: .9rem; }
+
+        @media (max-width: 760px) {
+            .is-doorprize .live-modal-card.is-batch { grid-template-columns: 3fr 2fr; gap: 6px; }
+            .is-doorprize .live-modal-card .live-brand-logo { display: none; }
+            .is-doorprize .live-modal-card.is-batch .live-modal-prize { text-align: right; }
+            .is-doorprize .live-table :is(th, td) { padding: 6px 3px; font-size: .8rem; }
+            .is-doorprize .live-table th { font-size: .65rem; letter-spacing: 0; }
+            .is-doorprize .live-table th:nth-child(1) { width: 52px; }
+            .is-doorprize .live-table th:nth-child(2) { width: 50px; }
+            .is-doorprize .live-table th:last-child { width: 28%; }
+            .is-doorprize td:nth-child(3) .live-table-name { font-size: .9rem; }
+            .is-doorprize td:nth-child(3) .live-table-subtext { display: block; margin: 0; font-size: .75rem; }
+            .is-doorprize .live-btn { font-size: .75rem; }
+        }
     </style>
 @endpush
 
@@ -1136,7 +1217,7 @@
                     <select class="live-select" name="hadiah_undi_id" id="liveHadiahSelect">
                         <option value="">-- Pilih Hadiah --</option>
                         @foreach ($hadiahTersedia as $item)
-                            <option value="{{ $item->id }}" data-kategori="{{ $item->kategori ?? '' }}" data-stock="{{ $item->stock_sisa }}" data-no-hadiah="{{ $item->no_urut ?: '' }}">{{ $item->nama_hadiah }}{{ $item->kategori ? ' - ' . $item->kategori : '' }} ({{ $item->stock_sisa }} tersisa)</option>
+                            <option value="{{ $item->id }}" data-prize-name="{{ $item->nama_hadiah }}" data-kategori="{{ $item->kategori ?? '' }}" data-stock="{{ $item->stock_sisa }}" data-no-hadiah="{{ $item->no_urut ?: '' }}">{{ $item->nama_hadiah }}{{ $item->kategori ? ' - ' . $item->kategori : '' }} ({{ $item->stock_sisa }} tersisa)</option>
                         @endforeach
                     </select>
 
@@ -1313,6 +1394,7 @@
             const hadiahOptions = Array.from(hadiahSelect.options).map((option) => ({
                 value: option.value,
                 label: option.textContent,
+                prizeName: option.dataset.prizeName,
                 kategori: option.dataset.kategori || '',
                 stock: Number(option.dataset.stock || 0),
                 noHadiah: option.dataset.noHadiah || '',
@@ -1329,6 +1411,7 @@
                 .toLowerCase()
                 .replace(/\s+/g, ' ')
                 .trim();
+            const isDoorprize = category => ['doorprize', 'door prize'].includes(normalizeCategoryValue(category));
             const selectedMode = () => hadiahCategory.selectedOptions[0]?.dataset.mode || 'single';
             const hasSelectedHadiah = () => String(hadiahSelect?.value || '').trim() !== '';
             const selectedHadiahOption = () => hadiahOptions.find((hadiah) => String(hadiah.value) === String(hadiahSelect?.value || '')) || null;
@@ -1471,11 +1554,16 @@
                 }
             };
 
-            const openWinnerModal = () => {
+            const openWinnerModal = (batchCategory = '') => {
                 if (!winnerModal) {
                     return;
                 }
 
+                const doorprize = isDoorprize(batchCategory);
+                winnerModal.classList.toggle('is-doorprize', doorprize);
+                if (doorprize) {
+                    modalBatchTableBody.closest('.live-batch-table-wrap').scrollTop = 0;
+                }
                 winnerModal.classList.add('is-open');
                 winnerModal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
@@ -1778,7 +1866,8 @@
                     participantMeta.className = 'live-table-subtext';
                     participantMeta.textContent = assignment.participant.pn || 'PN tidak tersedia';
                     prizeName.className = 'live-table-name';
-                    prizeName.textContent = assignment.hadiah.label || '-';
+                    prizeName.textContent = isDoorprize(assignment.hadiah.kategori)
+                        ? assignment.hadiah.prizeName : assignment.hadiah.label || '-';
                     prizeMeta.className = 'live-table-subtext';
                     prizeMeta.textContent = assignment.hadiah.kategori || 'Tanpa kategori';
 
@@ -1818,7 +1907,7 @@
                     winnerModalPrize.textContent = `${assignments.length} Pemenang Terpilih`;
                     winnerModalMeta.textContent = 'Periksa daftar pemenang sebelum menyetujui hasil undian.';
                     renderPendingBatchTable(assignments);
-                    openWinnerModal();
+                    openWinnerModal(assignments[0].hadiah.kategori);
 
                     return true;
                 }
@@ -2072,7 +2161,7 @@
             if (liveStage?.dataset.shouldCelebrate === '1') {
                 window.setTimeout(() => {
                     celebrateWinner();
-                    openWinnerModal();
+                    openWinnerModal(@json($isBatchWinner ? ($winnerBatchItems->first()['kategori'] ?? $batchWinnerKategori) : ''));
                 }, 180);
             }
 
